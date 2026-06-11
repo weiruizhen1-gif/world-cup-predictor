@@ -1,0 +1,3349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026世界杯预测系统</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root {
+  --bg: #0a1628;
+  --card: #112240;
+  --gold: #d4a843;
+  --gold-bright: #f0c75e;
+  --text: #e8ecf1;
+  --muted: #8892b0;
+  --green: #2ecc71;
+  --yellow: #f39c12;
+  --red: #e74c3c;
+  --border: #1e3a5f;
+  --radius: 10px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+.container { max-width: 960px; margin: 0 auto; padding: 12px; }
+
+/* Header */
+.header {
+  text-align: center;
+  padding: 24px 0 16px;
+  border-bottom: 2px solid var(--gold);
+  margin-bottom: 16px;
+}
+.header h1 { font-size: 1.6rem; color: var(--gold); letter-spacing: 2px; }
+.header .subtitle { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+
+/* Event Selector */
+.event-bar {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 14px; flex-wrap: wrap;
+}
+.event-bar label { color: var(--gold); font-weight: 600; font-size: 0.9rem; }
+.event-select {
+  background: var(--card); color: var(--text); border: 1px solid var(--gold);
+  padding: 8px 14px; border-radius: 6px; font-size: 0.9rem; cursor: pointer;
+  min-width: 180px;
+}
+.event-select:focus { outline: none; border-color: var(--gold-bright); }
+
+/* Top Tabs */
+.top-tabs {
+  display: flex; gap: 0; margin-bottom: 16px;
+  border-radius: var(--radius); overflow: hidden;
+  border: 1px solid var(--border);
+}
+.top-tab {
+  flex: 1; padding: 12px 20px; text-align: center; cursor: pointer;
+  font-size: 0.95rem; font-weight: 600; background: var(--card);
+  color: var(--muted); transition: all 0.2s;
+  border: none; outline: none;
+}
+.top-tab.active { background: var(--gold); color: #0a1628; }
+.top-tab:hover:not(.active) { color: var(--gold); }
+
+/* Card */
+.card {
+  background: var(--card); border-radius: var(--radius);
+  padding: 20px; margin-bottom: 16px;
+  border: 1px solid var(--border);
+}
+
+/* Team Select */
+.team-select-area {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  justify-content: center;
+  padding: 20px 0;
+}
+.team-select-area .vs { font-size: 1.5rem; color: var(--gold); font-weight: bold; }
+.team-select-area select {
+  background: var(--card); color: var(--text); border: 1px solid var(--gold);
+  padding: 10px 16px; border-radius: 8px; font-size: 0.95rem;
+  min-width: 180px; cursor: pointer;
+}
+.team-select-area select:focus { outline: none; border-color: var(--gold-bright); }
+
+/* Buttons */
+.btn {
+  display: inline-block; padding: 10px 28px; border-radius: 8px;
+  font-size: 0.95rem; font-weight: 600; cursor: pointer; border: 1px solid var(--gold);
+  transition: all 0.2s; text-align: center;
+}
+.btn-primary { background: var(--gold); color: #0a1628; }
+.btn-primary:hover { background: var(--gold-bright); }
+.btn-outline { background: transparent; color: var(--gold); }
+.btn-outline:hover { background: var(--gold); color: #0a1628; }
+.btn-sm { padding: 6px 16px; font-size: 0.8rem; }
+.btn-export { margin-top: 16px; }
+
+/* Sub Tabs */
+.sub-tabs {
+  display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border);
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+}
+.sub-tab {
+  padding: 8px 16px; white-space: nowrap; cursor: pointer;
+  font-size: 0.85rem; font-weight: 600; border: none; outline: none;
+  background: none; color: var(--muted); border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+}
+.sub-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+.sub-tab:hover { color: var(--gold-bright); }
+
+/* Results */
+.result-section { display: none; }
+.result-section.active { display: block; }
+.result-section h2 {
+  font-size: 1.1rem; color: var(--gold); margin-bottom: 12px;
+  border-left: 3px solid var(--gold); padding-left: 10px;
+}
+
+/* Probability Bars */
+.prob-row { display: flex; align-items: center; gap: 12px; margin: 8px 0; }
+.prob-label { min-width: 40px; font-weight: 600; font-size: 0.9rem; }
+.prob-bar-wrap { flex: 1; height: 26px; background: rgba(255,255,255,0.05); border-radius: 6px; overflow: hidden; position: relative; }
+.prob-bar {
+  height: 100%; border-radius: 6px; display: flex; align-items: center; padding: 0 10px;
+  font-size: 0.8rem; font-weight: 700; color: #000; transition: width 0.6s ease;
+}
+.prob-bar.p-win { background: linear-gradient(90deg, var(--green), #27ae60); }
+.prob-bar.p-draw { background: linear-gradient(90deg, var(--yellow), #e67e22); }
+.prob-bar.p-lose { background: linear-gradient(90deg, var(--red), #c0392b); color: #fff; }
+.prob-pct { min-width: 48px; text-align: right; font-weight: 700; font-size: 0.9rem; }
+
+/* Score Display */
+.score-display {
+  text-align: center; padding: 20px 0;
+  font-size: 3rem; font-weight: 900; color: var(--gold-bright);
+  letter-spacing: 8px;
+}
+
+/* Reason */
+.reason-box {
+  background: rgba(212,168,67,0.08); border-left: 3px solid var(--gold);
+  padding: 12px 16px; margin-top: 12px; border-radius: 0 8px 8px 0;
+  font-size: 0.85rem; color: var(--text); line-height: 1.7;
+}
+.reason-box strong { color: var(--gold-bright); }
+
+/* Half-Full / Goal Range */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 12px 0; }
+.stat-item {
+  text-align: center; background: rgba(255,255,255,0.03); border-radius: 8px;
+  padding: 12px 8px; border: 1px solid var(--border);
+}
+.stat-item .val { font-size: 1.4rem; font-weight: 700; color: var(--gold-bright); }
+.stat-item .lbl { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+/* Champion Ranking */
+.champ-row { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+.champ-rank { min-width: 28px; font-weight: 700; color: var(--gold); text-align: center; }
+.champ-rank.top3 { color: var(--gold-bright); font-size: 1.1rem; }
+.champ-name { min-width: 100px; font-size: 0.85rem; }
+.champ-bar-wrap { flex: 1; height: 20px; background: rgba(255,255,255,0.05); border-radius: 4px; overflow: hidden; }
+.champ-bar { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--gold), var(--gold-bright)); transition: width 0.5s ease; }
+.champ-pct { min-width: 50px; text-align: right; font-weight: 700; font-size: 0.8rem; }
+
+/* Tournament Tree */
+.tournament-tree { overflow-x: auto; padding: 10px 0; }
+.tree-round { margin-bottom: 20px; }
+.tree-round-title {
+  font-size: 0.9rem; color: var(--gold); font-weight: 700;
+  margin-bottom: 8px; text-align: center;
+}
+.tree-matches { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.tree-match {
+  background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+  border-radius: 8px; padding: 10px 14px; min-width: 180px;
+  cursor: pointer; transition: all 0.2s;
+  text-align: center;
+}
+.tree-match:hover { border-color: var(--gold); background: rgba(212,168,67,0.08); }
+.tree-match .teams { font-size: 0.85rem; }
+.tree-match .score { font-size: 1.1rem; font-weight: 700; color: var(--gold-bright); margin: 4px 0; }
+.tree-match .winner { font-size: 0.75rem; color: var(--green); }
+.tree-match .detail { display: none; margin-top: 6px; font-size: 0.75rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 6px; }
+.tree-match.expanded .detail { display: block; }
+.tree-match.pending { opacity: 0.5; cursor: default; }
+.tree-match.pending:hover { border-color: var(--border); background: rgba(255,255,255,0.03); }
+
+/* Champion Banner */
+.champion-banner {
+  text-align: center; padding: 20px; margin-top: 16px;
+  background: linear-gradient(135deg, rgba(212,168,67,0.15), rgba(240,199,94,0.1));
+  border: 1px solid var(--gold); border-radius: var(--radius);
+}
+.champion-banner .trophy { font-size: 2.5rem; }
+.champion-banner .champion-name { font-size: 1.6rem; font-weight: 900; color: var(--gold-bright); }
+.champion-banner .final-score { font-size: 0.9rem; color: var(--muted); margin-top: 4px; }
+
+/* Group Standings (for tournament) */
+.group-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.group-box {
+  background: rgba(255,255,255,0.02); border: 1px solid var(--border);
+  border-radius: 8px; padding: 12px;
+}
+.group-box .group-label { font-weight: 700; color: var(--gold); margin-bottom: 6px; }
+.group-box .team-row { 
+  display: flex; justify-content: space-between; font-size: 0.82rem; padding: 3px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+.group-box .team-row.qualify { color: var(--green); font-weight: 600; }
+
+/* Match Selection */
+.match-select-wrap { width: 100%; margin-bottom: 16px; }
+.match-select-label { display: block; color: var(--gold); font-weight: 600; margin-bottom: 8px; font-size: 0.9rem; }
+.match-select-full {
+  width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--gold);
+  padding: 10px 14px; border-radius: 8px; font-size: 0.95rem; cursor: pointer;
+}
+.match-preview {
+  background: rgba(212,168,67,0.08); border: 1px solid var(--gold); border-radius: 8px;
+  padding: 16px; margin-top: 12px; text-align: center;
+}
+.match-preview-teams { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 8px; }
+.match-team { font-size: 1.2rem; font-weight: 700; }
+.match-vs { color: var(--gold); font-weight: 700; }
+.match-preview-info { font-size: 0.8rem; color: var(--muted); }
+
+/* Football Pitch */
+.pitch-wrapper {
+  width: 100%; margin-top: 14px; display: none;
+  position: relative;
+}
+.pitch-wrapper.active { display: block; }
+.pitch {
+  position: relative; width: 100%; aspect-ratio: 16/9;
+  background: linear-gradient(180deg, #1a472a 0%, #1e5631 25%, #1e5631 75%, #1a472a 100%);
+  border-radius: 12px; border: 2px solid rgba(255,255,255,0.25);
+  overflow: hidden;
+}
+/* Pitch markings */
+.pitch::before {
+  content:''; position: absolute;
+  top: 4%; bottom: 4%; left: 50%;
+  width: 1px; background: rgba(255,255,255,0.3);
+}
+.pitch::after {
+  content:''; position: absolute;
+  top: 50%; left: 50%;
+  width: 8%; aspect-ratio: 1;
+  transform: translate(-50%,-50%);
+  border: 1px solid rgba(255,255,255,0.3); border-radius: 50%;
+}
+.pitch-box-left, .pitch-box-right {
+  position: absolute; top: 16%; bottom: 16%;
+  width: 14%; border: 1px solid rgba(255,255,255,0.25);
+}
+.pitch-box-left { left: 2%; border-radius: 0 6px 6px 0; border-left: 2px solid rgba(255,255,255,0.4); }
+.pitch-box-right { right: 2%; border-radius: 6px 0 0 6px; border-right: 2px solid rgba(255,255,255,0.4); }
+.pitch-box-sm-left, .pitch-box-sm-right {
+  position: absolute; top: 32%; bottom: 32%;
+  width: 7%; border: 1px solid rgba(255,255,255,0.2);
+}
+.pitch-box-sm-left { left: 2%; border-radius: 0 4px 4px 0; }
+.pitch-box-sm-right { right: 2%; border-radius: 4px 0 0 4px; }
+.pitch-penalty-left, .pitch-penalty-right {
+  position: absolute; top: 50%; width: 0.5%; aspect-ratio: 1;
+  background: rgba(255,255,255,0.4); border-radius: 50%;
+  transform: translateY(-50%);
+}
+.pitch-penalty-left { left: 9%; }
+.pitch-penalty-right { right: 9%; }
+
+.pitch-formation-label {
+  position: absolute; bottom: 6px; font-size: 0.7rem;
+  color: rgba(255,255,255,0.6); font-weight: 600;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+}
+.pitch-formation-label.left { left: 10px; }
+.pitch-formation-label.right { right: 10px; }
+.pitch-formation-label.center {
+  left: 50%; transform: translateX(-50%);
+  bottom: 10px; font-size: 2.1rem;
+  color: rgba(255,255,255,0.92);
+  letter-spacing: 2px;
+}
+
+.pitch-player {
+  position: absolute; transform: translate(-50%, -50%);
+  width: 28px; height: 28px; border-radius: 50%;
+  background: linear-gradient(135deg, #e8ecf1, #a0b4c8);
+  border: 2px solid rgba(255,255,255,0.9);
+  cursor: pointer; z-index: 2;
+  transition: transform 0.15s, box-shadow 0.15s;
+  display: flex; align-items: center; justify-content: center;
+}
+.pitch-player .dot-number {
+  font-size: 0.65rem; font-weight: 700; color: #0a1628;
+  pointer-events: none;
+}
+.pitch-player:hover {
+  transform: translate(-50%, -50%) scale(1.3);
+  box-shadow: 0 0 14px rgba(212,168,67,0.7);
+  border-color: var(--gold);
+  z-index: 10;
+}
+.pitch-player.gk {
+  background: linear-gradient(135deg, #f0c75e, #d4a843);
+  border-color: var(--gold-bright);
+  width: 30px; height: 30px;
+}
+.pitch-player.full-name {
+  width: auto; min-width: 54px; max-width: 96px; height: 22px;
+  border-radius: 999px; padding: 0 7px;
+  transform: translate(-50%, -50%);
+}
+.pitch-player.full-name.gk {
+  width: auto; min-width: 54px; max-width: 96px; height: 22px;
+}
+.pitch-player.full-name .dot-number {
+  font-size: 0.68rem; line-height: 1; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.pitch-player.home-team {
+  background: linear-gradient(135deg, #5dade2, #2e86c1);
+  border-color: #aed6f1;
+}
+.pitch-player.away-team {
+  background: linear-gradient(135deg, #e74c3c, #c0392b);
+  border-color: #f1948a;
+}
+.pitch-player.home-team .dot-number { color: #fff; }
+.pitch-player.away-team .dot-number { color: #fff; }
+
+/* Player tooltip */
+.player-tooltip {
+  display: none; position: fixed; z-index: 999;
+  background: #112240; border: 1px solid var(--gold);
+  border-radius: 10px; padding: 14px 18px;
+  min-width: 200px; box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+  pointer-events: none;
+}
+.player-tooltip.active { display: block; }
+.player-tooltip .tt-name { font-size: 1.1rem; font-weight: 700; color: var(--gold); margin-bottom: 6px; }
+.player-tooltip .tt-row { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--text); margin: 3px 0; }
+.player-tooltip .tt-row .tt-label { color: var(--muted); }
+.player-tooltip .tt-rating { font-size: 1.3rem; font-weight: 700; color: var(--gold-bright); margin-top: 4px; }
+.pitch-team-label {
+  position: absolute; top: 8px; font-size: 0.75rem;
+  color: rgba(255,255,255,0.8); font-weight: 700;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+  white-space: nowrap;
+}
+.pitch-team-label.left { left: 10px; }
+.pitch-team-label.right { right: 10px; }
+.pitch-team-label.center {
+  left: 50%; transform: translateX(-50%);
+  top: 8px; font-size: 2.25rem;
+  color: rgba(255,255,255,0.96);
+  letter-spacing: 2px;
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center; padding: 40px 20px; color: var(--muted);
+}
+.empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+
+/* Export overlay */
+#export-area { background: var(--bg); }
+
+/* Responsive */
+@media (max-width: 600px) {
+  .header h1 { font-size: 1.3rem; }
+  .team-select-area { flex-direction: column; }
+  .team-select-area .vs { font-size: 1.2rem; }
+  .team-select-area select { width: 100%; min-width: auto; }
+  .score-display { font-size: 2rem; }
+  .tree-match { min-width: 140px; font-size: 0.8rem; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>世界杯赛事胜负及比分预测系统</h1>
+    <p class="subtitle">ELO + FIFA排名 + 赔率 + 球员评分 + 近期状态 + 蒙特卡洛 · 2026美加墨世界杯</p>
+  </div>
+
+  <div class="event-bar">
+    <label>赛事选择</label>
+    <select class="event-select" id="eventSelect">
+      <option value="wc2026">2026 美加墨世界杯</option>
+    </select>
+  </div>
+
+  <div class="top-tabs">
+    <button class="top-tab active" data-tab="match">🏟️ 单场预测</button>
+    <button class="top-tab" data-tab="squad">👥 球队档案</button>
+    <button class="top-tab" data-tab="results">📊 赛事结果</button>
+    <button class="top-tab" data-tab="tournament">🏆 全程推演</button>
+  </div>
+
+  <!-- Match Prediction Tab -->
+  <div id="tab-match" class="tab-content">
+    <div class="card">
+      <div class="team-select-area">
+        <div class="match-select-wrap">
+          <label class="match-select-label">📅 选择比赛场次</label>
+          <select id="matchSelect" class="match-select-full"><option value="">—— 请选择一场比赛 ——</option></select>
+        </div>
+        <div class="match-preview" id="matchPreview" style="display:none;">
+          <div class="match-preview-teams">
+            <span class="match-team" id="mpTeamA"></span>
+            <span class="match-vs">VS</span>
+            <span class="match-team" id="mpTeamB"></span>
+          </div>
+          <div class="match-preview-info" id="mpInfo"></div>
+        </div>
+        <div style="text-align:center;width:100%;margin-top:10px;display:flex;gap:8px;justify-content:center;">
+          <button class="btn btn-primary" id="btnPredict" disabled>🔮 开始预测</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="resultCard" style="display:none;">
+      <div class="sub-tabs">
+        <button class="sub-tab active" data-sub="panel-score">胜平负 &amp; 比分</button>
+        <button class="sub-tab" data-sub="panel-half">半全场 &amp; 总进球</button>
+        <button class="sub-tab" data-sub="panel-champ">冠军排行</button>
+      </div>
+
+      <div id="panel-score" class="result-section active"></div>
+      <div id="panel-half" class="result-section"></div>
+      <div id="panel-champ" class="result-section"></div>
+
+      <div style="text-align:center;">
+        <button class="btn btn-outline btn-export" onclick="exportImage('resultCard')">📸 导出图片</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Team Squad Tab -->
+  <div id="tab-squad" class="tab-content" style="display:none;">
+    <div class="card">
+      <div class="squad-select-area">
+        <label>选择球队</label>
+        <select id="teamSelect" class="team-squad-select">
+          <option value="">—— 请选择球队 ——</option>
+        </select>
+      </div>
+    </div>
+    <div class="pitch-wrapper" id="squadPitchWrapper">
+      <div class="pitch" id="squadPitchField">
+        <div class="pitch-box-left"></div>
+        <div class="pitch-box-sm-left"></div>
+        <div class="pitch-box-right"></div>
+        <div class="pitch-box-sm-right"></div>
+        <div class="pitch-penalty-left"></div>
+        <div class="pitch-penalty-right"></div>
+      </div>
+    </div>
+    <div class="card" id="squadCard" style="display:none;">
+      <div id="squadContent"></div>
+    </div>
+  </div>
+
+  <!-- Match Results Tab -->
+  <div id="tab-results" class="tab-content" style="display:none;">
+    <div class="card">
+      <div class="results-rule">
+        赛果展示规则：按预定开球时间估算比赛结束后，再等待 1.5 小时展示结果。所有比赛按日期顺序平铺展示。
+      </div>
+    </div>
+    <div class="card" id="resultsCard">
+      <div id="resultsContent"></div>
+    </div>
+  </div>
+
+  <!-- Tournament Tab -->
+  <div id="tab-tournament" class="tab-content" style="display:none;">
+    <div class="card" style="text-align:center;">
+      <button class="btn btn-primary" id="btnSim" style="font-size:1.1rem;padding:14px 40px;">🏆 一键模拟整届赛事</button>
+    </div>
+    <div id="tournamentResult" style="display:none;">
+      <div class="card" id="groupResult"></div>
+      <div class="card" id="bracketResult"></div>
+      <div style="text-align:center;">
+        <button class="btn btn-outline btn-export" onclick="exportImage('tournamentResult')">📸 导出图片</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="playerTooltip" class="player-tooltip"></div>
+
+<style>
+/* Team Squad Styles */
+.squad-select-area {
+  display: flex; align-items: center; gap: 16px; padding: 8px 0;
+  flex-wrap: wrap;
+}
+.squad-select-area label { color: var(--gold); font-weight: 600; }
+.team-squad-select {
+  background: var(--card); color: var(--text); border: 1px solid var(--gold);
+  padding: 10px 16px; border-radius: 8px; font-size: 0.95rem; min-width: 240px;
+  cursor: pointer;
+}
+.squad-header {
+  display: flex; align-items: center; gap: 16px; margin-bottom: 20px;
+  padding-bottom: 12px; border-bottom: 1px solid var(--border);
+}
+.squad-team-name { font-size: 1.8rem; color: var(--gold); font-weight: bold; }
+.squad-info {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px; margin-bottom: 20px;
+}
+.squad-info-item {
+  background: rgba(212, 168, 67, 0.08);
+  padding: 12px; border-radius: 8px; border-left: 3px solid var(--gold);
+}
+.squad-info-label { color: var(--muted); font-size: 0.85rem; margin-bottom: 4px; }
+.squad-info-value { color: var(--text); font-weight: 600; }
+.squad-formation { color: var(--gold) !important; }
+.players-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+.player-card {
+  background: rgba(255, 255, 255, 0.04);
+  padding: 12px; border-radius: 8px;
+  border: 1px solid var(--border);
+  transition: all 0.2s;
+}
+.player-card:hover { border-color: var(--gold); }
+.player-card.starter {
+  border-left: 4px solid var(--gold);
+  background: rgba(212, 168, 67, 0.12);
+}
+.player-name { font-weight: 600; color: var(--text); font-size: 1rem; }
+.player-pos { color: var(--muted); font-size: 0.8rem; }
+.player-rating {
+  margin-top: 6px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.player-rating-label { color: var(--muted); font-size: 0.8rem; }
+.player-rating-value {
+  color: var(--gold); font-weight: bold; font-size: 1.1rem;
+}
+.pos-badge {
+  display: inline-block; padding: 2px 8px; border-radius: 4px;
+  font-size: 0.75rem; background: rgba(136, 146, 176, 0.3);
+  color: var(--text);
+}
+.starter-badge {
+  display: inline-block; padding: 2px 8px; border-radius: 4px;
+  font-size: 0.75rem; background: var(--gold); color: var(--bg); font-weight: 600;
+}
+
+.results-rule {
+  color: var(--muted); font-size: 0.85rem; line-height: 1.5;
+}
+.results-day-title {
+  color: var(--gold); font-size: 1.15rem; font-weight: 700;
+  margin: 18px 0 10px; padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.results-list {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+.result-match-card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border); border-radius: 10px;
+  padding: 14px; transition: border-color 0.2s, transform 0.2s;
+}
+.result-match-card.available { border-left: 4px solid var(--green); }
+.result-match-card.pending { border-left: 4px solid var(--yellow); }
+.result-match-card.upcoming { border-left: 4px solid var(--muted); }
+.result-match-card:hover { border-color: var(--gold); transform: translateY(-1px); }
+.result-meta {
+  display: flex; justify-content: space-between; gap: 10px;
+  color: var(--muted); font-size: 0.78rem; margin-bottom: 10px;
+}
+.result-teams {
+  display: grid; grid-template-columns: 1fr auto 1fr;
+  align-items: center; gap: 10px; margin-bottom: 10px;
+}
+.result-team { font-weight: 700; color: var(--text); }
+.result-team.away { text-align: right; }
+.result-score {
+  min-width: 72px; text-align: center; font-size: 1.45rem;
+  color: var(--gold-bright); font-weight: 800;
+}
+.result-status {
+  display: inline-flex; align-items: center; padding: 4px 9px;
+  border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+  background: rgba(136,146,176,0.18); color: var(--muted);
+}
+.result-status.available { background: rgba(46,204,113,0.18); color: var(--green); }
+.result-status.pending { background: rgba(241,196,15,0.18); color: var(--yellow); }
+.result-note { color: var(--muted); font-size: 0.78rem; margin-top: 8px; line-height: 1.45; }
+.results-bracket-wrap {
+  margin-bottom: 22px;
+  overflow: hidden;
+}
+.poster-bracket {
+  position: relative; width: 100%; max-width: 100%; min-width: 0;
+  min-height: clamp(430px, 61vw, 720px);
+  padding: clamp(10px, 2.2vw, 28px) clamp(8px, 2.2vw, 28px) clamp(14px, 2.6vw, 34px);
+  border-radius: 18px; overflow: hidden;
+  border: 1px solid rgba(212,168,67,0.35);
+  background:
+    radial-gradient(circle at 50% 55%, rgba(212,168,67,0.13), transparent 26%),
+    radial-gradient(circle at 50% 50%, rgba(255,255,255,0.10), transparent 18%),
+    linear-gradient(180deg, rgba(17,65,37,0.94), rgba(9,35,22,0.98)),
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0 42px, rgba(0,0,0,0.02) 42px 84px);
+  box-shadow: inset 0 0 80px rgba(0,0,0,0.42);
+}
+.poster-bracket::before {
+  content:''; position:absolute; inset:0;
+  background:
+    linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: 32px 32px;
+  opacity: 0.3; pointer-events:none;
+}
+.poster-title {
+  position: relative; z-index: 1; text-align: center;
+  font-size: clamp(0.9rem, 2.7vw, 2rem); font-weight: 900; color: #fff;
+  letter-spacing: clamp(0px, 0.2vw, 2px); text-transform: uppercase;
+  text-shadow: 0 3px 12px rgba(0,0,0,0.7);
+}
+.poster-subtitle {
+  position: relative; z-index: 1; text-align: center;
+  font-size: clamp(0.78rem, 2vw, 1.45rem); font-weight: 900; color: #b8ff38;
+  margin-top: 4px; margin-bottom: clamp(8px, 1.8vw, 18px);
+  letter-spacing: clamp(1px, 0.35vw, 4px);
+}
+.poster-note {
+  position: relative; z-index: 1; text-align: center;
+  color: rgba(255,255,255,0.72); font-size: clamp(0.58rem, 1.1vw, 0.82rem);
+  margin-bottom: clamp(8px, 1.4vw, 14px);
+}
+.poster-bracket-body {
+  position: relative; z-index: 1;
+  display: grid; grid-template-columns: minmax(0, 1fr) clamp(82px, 18vw, 230px) minmax(0, 1fr);
+  gap: clamp(4px, 1.8vw, 24px); align-items: stretch;
+}
+.poster-side { position: relative; height: clamp(320px, 48vw, 560px); min-width: 0; }
+.poster-lines {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; overflow: visible;
+}
+.poster-lines path {
+  fill: none; stroke: rgba(255,255,255,0.64); stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.poster-round-title {
+  position: absolute; top: 0; transform: translateX(-50%);
+  color: var(--gold-bright); font-size: clamp(0.48rem, 1.05vw, 0.78rem); font-weight: 800;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.7); white-space: nowrap;
+}
+.poster-round-title {
+  text-align: center;
+}
+.poster-match {
+  position: absolute; transform: translate(-50%, -50%);
+  width: clamp(42px, 9vw, 102px);
+  min-height: clamp(24px, 3.6vw, 38px); display: flex; align-items: center; justify-content: center;
+  text-align: center; padding: clamp(3px, 0.7vw, 7px) clamp(3px, 0.8vw, 8px);
+  color: rgba(255,255,255,0.9); font-size: clamp(0.42rem, 0.95vw, 0.72rem); line-height: 1.15; font-weight: 700;
+  border: clamp(1px, 0.18vw, 2px) solid rgba(255,255,255,0.78);
+  border-radius: clamp(5px, 0.8vw, 9px); background: rgba(12,45,28,0.72);
+  box-shadow: 0 3px 12px rgba(0,0,0,0.28);
+}
+.poster-center {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: clamp(8px, 1.8vw, 22px); padding-top: clamp(20px, 4vw, 42px);
+  min-width: 0;
+}
+.poster-champion-box,
+.poster-third-box {
+  width: min(100%, clamp(62px, 13vw, 160px));
+  min-height: clamp(38px, 7vw, 70px); display: flex; align-items: center; justify-content: center;
+  text-align: center; padding: clamp(5px, 1.2vw, 12px);
+  border: clamp(1px, 0.2vw, 2px) solid rgba(255,255,255,0.82);
+  border-radius: clamp(8px, 1.3vw, 16px);
+  color: rgba(255,255,255,0.9); font-weight: 800; font-size: clamp(0.45rem, 1vw, 0.8rem);
+  background: rgba(7,28,18,0.56);
+}
+.poster-trophy {
+  width: min(100%, clamp(58px, 14vw, 180px));
+  height: clamp(82px, 20vw, 250px); display: flex; align-items: center; justify-content: center;
+  font-size: clamp(2.6rem, 8vw, 7rem); line-height: 1;
+  filter: drop-shadow(0 18px 25px rgba(0,0,0,0.58));
+}
+.poster-third-row {
+  display: flex; align-items: center; gap: clamp(4px, 1vw, 14px); color: #fff;
+  font-weight: 800; font-size: clamp(0.48rem, 1.1vw, 1rem);
+  width: 100%; justify-content: center;
+}
+
+/* ============ COMPREHENSIVE RESPONSIVE ============ */
+@media (max-width: 600px) {
+  .container { padding: 8px; }
+  .header { padding: 16px 0 12px; margin-bottom: 12px; }
+  .header h1 { font-size: 1.3rem; }
+  .header .subtitle { font-size: 0.75rem; }
+  .top-tabs { margin-bottom: 12px; }
+  .top-tab { padding: 10px 8px; font-size: 0.8rem; }
+  .card { padding: 14px; margin-bottom: 12px; }
+  .event-bar { margin-bottom: 10px; }
+  .team-select-area { flex-direction: column; padding: 12px 0; }
+  .team-select-area .vs { font-size: 1.2rem; }
+  .team-select-area select { width: 100%; min-width: auto; }
+  .squad-select-area select { width: 100%; }
+  .match-preview { padding: 12px; margin-top: 10px; }
+  .score-display { font-size: 2rem; padding: 12px 0; letter-spacing: 4px; }
+  .pitch-wrapper { margin-top: 10px; }
+  .pitch-player { width: 20px; height: 20px; }
+  .pitch-player.gk { width: 22px; height: 22px; }
+  .pitch-player .dot-number { font-size: 0.5rem; }
+  .pitch-player.full-name,
+  .pitch-player.full-name.gk {
+    min-width: 42px; max-width: 72px; height: 18px; padding: 0 5px;
+  }
+  .pitch-player.full-name .dot-number { font-size: 0.55rem; }
+  .pitch-formation-label { font-size: 0.6rem; }
+  .pitch-team-label { font-size: 0.7rem; }
+  .pitch-formation-label.center { font-size: 1.3rem; bottom: 6px; }
+  .pitch-team-label.center { font-size: 1.35rem; top: 6px; }
+  .player-tooltip { min-width: 160px; padding: 10px 14px; }
+  .stat-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+  .group-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  .champ-row .champ-name { min-width: 70px; }
+  .tree-match { min-width: 130px; font-size: 0.75rem; }
+  .prob-row .prob-label { min-width: 30px; }
+  .prob-pct { min-width: 40px; }
+  .players-grid { grid-template-columns: 1fr 1fr; }
+  .results-list { grid-template-columns: 1fr; }
+  .result-score { min-width: 56px; font-size: 1.2rem; }
+  .poster-bracket { min-height: 430px; border-radius: 12px; }
+  .poster-bracket-body { grid-template-columns: minmax(0, 1fr) 82px minmax(0, 1fr); gap: 4px; }
+  .poster-side { height: 320px; }
+  .poster-third-row span { display: none; }
+  .squad-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .squad-team-name { font-size: 1.4rem; }
+  .squad-info { grid-template-columns: 1fr; }
+  .champion-banner { padding: 14px; }
+  .champion-banner .champion-name { font-size: 1.3rem; }
+  .top-tabs { overflow-x: auto; }
+  .sub-tabs { -webkit-overflow-scrolling: touch; }
+  .tournament-tree { overflow-x: auto; }
+}
+
+@media (max-width: 400px) {
+  .players-grid { grid-template-columns: 1fr; }
+  .squad-header .squad-team-name { font-size: 1.2rem; }
+  .champion-banner .champion-name { font-size: 1.1rem; }
+  .poster-bracket { min-height: 390px; padding-left: 5px; padding-right: 5px; }
+  .poster-bracket-body { grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr); gap: 2px; }
+  .poster-side { height: 285px; }
+  .poster-match,
+  .poster-champion-box,
+  .poster-third-box { font-size: 0; }
+  .poster-match::before,
+  .poster-champion-box::before,
+  .poster-third-box::before {
+    content: '待定';
+    font-size: 0.45rem;
+  }
+  .poster-trophy { height: 70px; font-size: 2.2rem; }
+}
+</style>
+
+<script>
+// ============ DATA ============
+const TEAMS = [
+{ id:"FRA", name:"法国", emoji:"🇫🇷", group:"I", elo:2100, players:[{n:"姆巴佩",p:"前锋",r:97},{n:"登贝莱",p:"前锋",r:89},{n:"楚阿梅尼",p:"中场",r:87},{n:"萨利巴",p:"后卫",r:86},{n:"迈尼昂",p:"门将",r:88}] },
+{ id:"ARG", name:"阿根廷", emoji:"🇦🇷", group:"J", elo:2080, players:[{n:"梅西",p:"前锋",r:94},{n:"阿尔瓦雷斯",p:"前锋",r:88},{n:"麦卡利斯特",p:"中场",r:86},{n:"恩佐",p:"中场",r:84},{n:"达米安·马丁内斯",p:"门将",r:87}] },
+{ id:"BRA", name:"巴西", emoji:"🇧🇷", group:"C", elo:2070, players:[{n:"维尼修斯",p:"前锋",r:93},{n:"拉菲尼亚",p:"前锋",r:89},{n:"帕奎塔",p:"中场",r:85},{n:"马尔基尼奥斯",p:"后卫",r:84},{n:"阿利松",p:"门将",r:87}] },
+{ id:"ESP", name:"西班牙", emoji:"🇪🇸", group:"H", elo:2060, players:[{n:"亚马尔",p:"前锋",r:95},{n:"佩德里",p:"中场",r:92},{n:"罗德里",p:"中场",r:90},{n:"尼科·威廉斯",p:"前锋",r:85},{n:"库巴西",p:"后卫",r:84}] },
+{ id:"ENG", name:"英格兰", emoji:"🏴󠁧󠁢󠁥󠁮󠁧󠁿", group:"L", elo:2050, players:[{n:"凯恩",p:"前锋",r:93},{n:"贝林厄姆",p:"中场",r:92},{n:"萨卡",p:"前锋",r:88},{n:"赖斯",p:"中场",r:87},{n:"阿诺德",p:"后卫",r:84}] },
+{ id:"POR", name:"葡萄牙", emoji:"🇵🇹", group:"K", elo:2030, players:[{n:"C罗",p:"前锋",r:88},{n:"B费",p:"中场",r:87},{n:"维蒂尼亚",p:"中场",r:89},{n:"鲁本·迪亚斯",p:"后卫",r:86},{n:"莱奥",p:"前锋",r:86}] },
+{ id:"GER", name:"德国", emoji:"🇩🇪", group:"E", elo:2020, players:[{n:"穆西亚拉",p:"中场",r:88},{n:"维尔茨",p:"中场",r:85},{n:"基米希",p:"中场",r:87},{n:"吕迪格",p:"后卫",r:86},{n:"特尔施特根",p:"门将",r:85}] },
+{ id:"NED", name:"荷兰", emoji:"🇳🇱", group:"F", elo:2000, players:[{n:"范戴克",p:"后卫",r:91},{n:"加克波",p:"前锋",r:86},{n:"弗朗基·德容",p:"中场",r:87},{n:"赫拉芬贝赫",p:"中场",r:85},{n:"赖因德斯",p:"中场",r:84}] },
+{ id:"BEL", name:"比利时", emoji:"🇧🇪", group:"G", elo:1950, players:[{n:"德布劳内",p:"中场",r:93},{n:"库尔图瓦",p:"门将",r:89},{n:"多库",p:"前锋",r:85},{n:"卢卡库",p:"前锋",r:84}] },
+{ id:"URU", name:"乌拉圭", emoji:"🇺🇾", group:"H", elo:1930, players:[{n:"巴尔韦德",p:"中场",r:88},{n:"努涅斯",p:"前锋",r:85},{n:"阿劳霍",p:"后卫",r:86},{n:"本坦库尔",p:"中场",r:83}] },
+{ id:"NOR", name:"挪威", emoji:"🇳🇴", group:"I", elo:1920, players:[{n:"哈兰德",p:"前锋",r:96},{n:"厄德高",p:"中场",r:86},{n:"索尔洛特",p:"前锋",r:83},{n:"尼兰德",p:"门将",r:82}] },
+{ id:"COL", name:"哥伦比亚", emoji:"🇨🇴", group:"K", elo:1910, players:[{n:"路易斯·迪亚斯",p:"前锋",r:89},{n:"J罗",p:"中场",r:83},{n:"穆尼奥斯",p:"后卫",r:82},{n:"博雷",p:"前锋",r:81}] },
+{ id:"CRO", name:"克罗地亚", emoji:"🇭🇷", group:"L", elo:1890, players:[{n:"莫德里奇",p:"中场",r:88},{n:"格瓦迪奥尔",p:"后卫",r:85},{n:"科瓦契奇",p:"中场",r:84},{n:"佩里西奇",p:"前锋",r:82}] },
+{ id:"MAR", name:"摩洛哥", emoji:"🇲🇦", group:"C", elo:1880, players:[{n:"阿什拉夫",p:"后卫",r:89},{n:"迪亚斯",p:"中场",r:84},{n:"恩内斯里",p:"前锋",r:83},{n:"布努",p:"门将",r:87}] },
+{ id:"SUI", name:"瑞士", emoji:"🇨🇭", group:"B", elo:1860, players:[{n:"扎卡",p:"中场",r:85},{n:"阿坎吉",p:"后卫",r:84},{n:"恩博洛",p:"前锋",r:83},{n:"索默",p:"门将",r:85}] },
+{ id:"JPN", name:"日本", emoji:"🇯🇵", group:"F", elo:1850, players:[{n:"三笘薰",p:"前锋",r:86},{n:"镰田大地",p:"中场",r:83},{n:"富安健洋",p:"后卫",r:84},{n:"久保建英",p:"中场",r:85}] },
+{ id:"AUT", name:"奥地利", emoji:"🇦🇹", group:"J", elo:1840, players:[{n:"阿拉巴",p:"后卫",r:86},{n:"萨比策",p:"中场",r:84},{n:"鲍姆加特纳",p:"中场",r:83},{n:"阿瑙托维奇",p:"前锋",r:81}] },
+{ id:"SEN", name:"塞内加尔", emoji:"🇸🇳", group:"I", elo:1820, players:[{n:"马内",p:"前锋",r:87},{n:"雅克松",p:"前锋",r:82},{n:"库利巴利",p:"后卫",r:83},{n:"门迪",p:"门将",r:84}] },
+{ id:"USA", name:"美国", emoji:"🇺🇸", group:"D", elo:1810, players:[{n:"普利西奇",p:"前锋",r:87},{n:"麦肯尼",p:"中场",r:83},{n:"雷纳",p:"中场",r:82},{n:"特纳",p:"门将",r:82}] },
+{ id:"MEX", name:"墨西哥", emoji:"🇲🇽", group:"A", elo:1800, players:[{n:"希门尼斯",p:"前锋",r:83},{n:"洛萨诺",p:"前锋",r:82},{n:"阿尔瓦雷斯",p:"中场",r:81},{n:"奥乔亚",p:"门将",r:82}] },
+{ id:"TUR", name:"土耳其", emoji:"🇹🇷", group:"D", elo:1790, players:[{n:"居莱尔",p:"中场",r:87},{n:"恰尔汗奥卢",p:"中场",r:85},{n:"云代尔",p:"前锋",r:82},{n:"切利克",p:"后卫",r:81}] },
+{ id:"ECU", name:"厄瓜多尔", emoji:"🇪🇨", group:"E", elo:1780, players:[{n:"凯塞多",p:"中场",r:89},{n:"威廉·帕乔",p:"后卫",r:84},{n:"埃斯图皮尼安",p:"后卫",r:83},{n:"瓦伦西亚",p:"前锋",r:82}] },
+{ id:"SWE", name:"瑞典", emoji:"🇸🇪", group:"F", elo:1770, players:[{n:"伊萨克",p:"前锋",r:86},{n:"库卢塞夫斯基",p:"前锋",r:84},{n:"林德洛夫",p:"后卫",r:82},{n:"福斯贝里",p:"中场",r:81}] },
+{ id:"EGY", name:"埃及", emoji:"🇪🇬", group:"G", elo:1760, players:[{n:"萨拉赫",p:"前锋",r:91},{n:"马尔穆什",p:"前锋",r:84},{n:"埃尔内尼",p:"中场",r:80},{n:"希纳维",p:"门将",r:80}] },
+{ id:"IRN", name:"伊朗", emoji:"🇮🇷", group:"G", elo:1740, players:[{n:"塔雷米",p:"前锋",r:86},{n:"阿兹蒙",p:"前锋",r:83},{n:"贾汉巴赫什",p:"中场",r:80},{n:"贝兰万德",p:"门将",r:81}] },
+{ id:"KOR", name:"韩国", emoji:"🇰🇷", group:"A", elo:1730, players:[{n:"孙兴慜",p:"前锋",r:88},{n:"金玟哉",p:"后卫",r:85},{n:"黄喜灿",p:"前锋",r:83},{n:"李刚仁",p:"中场",r:84}] },
+{ id:"GHA", name:"加纳", emoji:"🇬🇭", group:"L", elo:1720, players:[{n:"库杜斯",p:"中场",r:85},{n:"塞门约",p:"前锋",r:84},{n:"托马斯",p:"中场",r:84},{n:"阿马泰",p:"后卫",r:80}] },
+{ id:"ALG", name:"阿尔及利亚", emoji:"🇩🇿", group:"J", elo:1710, players:[{n:"马赫雷斯",p:"前锋",r:87},{n:"本纳赛尔",p:"中场",r:83},{n:"曼迪",p:"后卫",r:80},{n:"本拉赫马",p:"前锋",r:81}] },
+{ id:"CIV", name:"科特迪瓦", emoji:"🇨🇮", group:"E", elo:1700, players:[{n:"迪奥曼德",p:"中场",r:84},{n:"阿莱",p:"前锋",r:82},{n:"凯西",p:"中场",r:83},{n:"拜利",p:"后卫",r:80}] },
+{ id:"TUN", name:"突尼斯", emoji:"🇹🇳", group:"F", elo:1690, players:[{n:"梅布里",p:"中场",r:82},{n:"哈兹里",p:"前锋",r:80},{n:"斯希里",p:"中场",r:81},{n:"达门",p:"门将",r:79}] },
+{ id:"SCO", name:"苏格兰", emoji:"🏴󠁧󠁢󠁳󠁣󠁴󠁿", group:"C", elo:1680, players:[{n:"麦克托米奈",p:"中场",r:85},{n:"罗伯逊",p:"后卫",r:84},{n:"麦金",p:"中场",r:83},{n:"亚当斯",p:"前锋",r:80}] },
+{ id:"CZE", name:"捷克", emoji:"🇨🇿", group:"A", elo:1670, players:[{n:"绍切克",p:"中场",r:84},{n:"希克",p:"前锋",r:83},{n:"克雷伊奇",p:"后卫",r:81},{n:"科瓦尔",p:"门将",r:80}] },
+{ id:"AUS", name:"澳大利亚", emoji:"🇦🇺", group:"D", elo:1660, players:[{n:"苏塔",p:"后卫",r:82},{n:"麦格里",p:"中场",r:81},{n:"杜克",p:"前锋",r:80},{n:"瑞安",p:"门将",r:81}] },
+{ id:"PAR", name:"巴拉圭", emoji:"🇵🇾", group:"D", elo:1650, players:[{n:"阿尔米隆",p:"中场",r:83},{n:"恩西索",p:"前锋",r:82},{n:"戈麦斯",p:"后卫",r:80},{n:"莫里尼戈",p:"门将",r:79}] },
+{ id:"CAN", name:"加拿大", emoji:"🇨🇦", group:"B", elo:1640, players:[{n:"阿方索·戴维斯",p:"后卫",r:87},{n:"戴维",p:"前锋",r:84},{n:"布坎南",p:"中场",r:81},{n:"博里安",p:"门将",r:79}] },
+{ id:"KSA", name:"沙特阿拉伯", emoji:"🇸🇦", group:"H", elo:1630, players:[{n:"达瓦萨里",p:"前锋",r:82},{n:"布赖坎",p:"前锋",r:80},{n:"卡努",p:"中场",r:80},{n:"奥韦斯",p:"门将",r:79}] },
+{ id:"QAT", name:"卡塔尔", emoji:"🇶🇦", group:"B", elo:1600, players:[{n:"阿里",p:"前锋",r:81},{n:"阿菲夫",p:"前锋",r:82},{n:"海多斯",p:"中场",r:79},{n:"巴沙姆",p:"门将",r:78}] },
+{ id:"BIH", name:"波黑", emoji:"🇧🇦", group:"B", elo:1590, players:[{n:"哲科",p:"前锋",r:83},{n:"皮亚尼奇",p:"中场",r:81},{n:"科拉希纳茨",p:"后卫",r:80},{n:"谢希奇",p:"门将",r:78}] },
+{ id:"RSA", name:"南非", emoji:"🇿🇦", group:"A", elo:1580, players:[{n:"塔乌",p:"前锋",r:81},{n:"兹瓦内",p:"中场",r:80},{n:"穆法",p:"后卫",r:78},{n:"威廉姆斯",p:"门将",r:79}] },
+{ id:"HAI", name:"海地", emoji:"🇭🇹", group:"C", elo:1560, players:[{n:"皮埃罗",p:"前锋",r:78},{n:"安托万",p:"中场",r:77},{n:"阿尔塞斯",p:"后卫",r:76},{n:"普拉西德",p:"门将",r:75}] },
+{ id:"COD", name:"民主刚果", emoji:"🇨🇩", group:"K", elo:1550, players:[{n:"巴坎布",p:"前锋",r:81},{n:"姆博卡尼",p:"中场",r:78},{n:"姆本巴",p:"后卫",r:79},{n:"基安萨",p:"门将",r:76}] },
+{ id:"UZB", name:"乌兹别克斯坦", emoji:"🇺🇿", group:"K", elo:1540, players:[{n:"胡桑诺夫",p:"后卫",r:84},{n:"绍穆罗多夫",p:"前锋",r:81},{n:"马沙里波夫",p:"中场",r:80},{n:"尤苏波夫",p:"门将",r:76}] },
+{ id:"CPV", name:"佛得角", emoji:"🇨🇻", group:"H", elo:1530, players:[{n:"门德斯",p:"前锋",r:79},{n:"罗德里格斯",p:"中场",r:78},{n:"洛佩斯",p:"后卫",r:77},{n:"沃津哈",p:"门将",r:75}] },
+{ id:"CUW", name:"库拉索", emoji:"🇨🇼", group:"E", elo:1510, players:[{n:"巴库纳",p:"中场",r:79},{n:"简加",p:"前锋",r:78},{n:"马丁纳",p:"后卫",r:77},{n:"鲁姆",p:"门将",r:74}] },
+{ id:"PAN", name:"巴拿马", emoji:"🇵🇦", group:"L", elo:1500, players:[{n:"穆里略",p:"前锋",r:78},{n:"卡拉斯基利亚",p:"中场",r:77},{n:"埃斯科瓦尔",p:"后卫",r:76},{n:"梅吉亚",p:"门将",r:74}] },
+{ id:"JOR", name:"约旦", emoji:"🇯🇴", group:"J", elo:1480, players:[{n:"塔马里",p:"前锋",r:80},{n:"拉瓦什德",p:"中场",r:78},{n:"阿拉伯",p:"后卫",r:76},{n:"莱拉",p:"门将",r:74}] },
+{ id:"IRQ", name:"伊拉克", emoji:"🇮🇶", group:"I", elo:1470, players:[{n:"阿里·贾西姆",p:"前锋",r:79},{n:"拉希德",p:"中场",r:78},{n:"纳吉姆",p:"后卫",r:76},{n:"哈桑",p:"门将",r:74}] },
+{ id:"NZL", name:"新西兰", emoji:"🇳🇿", group:"G", elo:1460, players:[{n:"伍德",p:"前锋",r:83},{n:"卡卡切",p:"后卫",r:79},{n:"辛格",p:"中场",r:78},{n:"塞尔",p:"门将",r:74}] }
+];
+
+// Auto-derive line ratings from players
+TEAMS.forEach(t => {
+  const byPos = {前锋:[],中场:[],后卫:[],门将:[]};
+  t.players.forEach(p => { if(byPos[p.p]) byPos[p.p].push(p.r); });
+  t.lines = {
+    attack: avg(byPos.前锋) || avg(t.players.filter(p=>p.p==="前锋"||p.p==="中场").map(p=>p.r)) || 75,
+    midfield: avg(byPos.中场) || avg(t.players.slice(0,3).map(p=>p.r))-5 || 75,
+    defense: avg(byPos.后卫) || 75,
+    goalkeeper: avg(byPos.门将) || 75
+  };
+});
+function avg(arr) { return arr.length ? Math.round(arr.reduce((a,b)=>a+b,0)/arr.length) : null; }
+
+const TEAM_MAP = {};
+TEAMS.forEach(t => { TEAM_MAP[t.id] = t; });
+
+// ============ TEAM REGIONS & NATIVE CLIMATE ============
+const TEAM_REGIONS = {
+  // Europe - Temperate/Oceanic
+  FRA:{continent:"欧洲",climate:"温带海洋"},ESP:{continent:"欧洲",climate:"地中海"},
+  ENG:{continent:"欧洲",climate:"温带海洋"},POR:{continent:"欧洲",climate:"地中海"},
+  GER:{continent:"欧洲",climate:"温带大陆"},NED:{continent:"欧洲",climate:"温带海洋"},
+  BEL:{continent:"欧洲",climate:"温带海洋"},CRO:{continent:"欧洲",climate:"地中海"},
+  SUI:{continent:"欧洲",climate:"温带大陆"},AUT:{continent:"欧洲",climate:"温带大陆"},
+  TUR:{continent:"欧洲",climate:"地中海"},SWE:{continent:"欧洲",climate:"温带大陆"},
+  SCO:{continent:"欧洲",climate:"温带海洋"},CZE:{continent:"欧洲",climate:"温带大陆"},
+  BIH:{continent:"欧洲",climate:"温带大陆"},NOR:{continent:"欧洲",climate:"温带大陆"},
+  // South America - varied
+  ARG:{continent:"南美",climate:"温带"},BRA:{continent:"南美",climate:"热带"},
+  URU:{continent:"南美",climate:"温带"},COL:{continent:"南美",climate:"热带高原"},
+  ECU:{continent:"南美",climate:"热带高原"},PAR:{continent:"南美",climate:"亚热带"},
+  // Africa - mostly hot
+  MAR:{continent:"非洲",climate:"地中海/沙漠"},SEN:{continent:"非洲",climate:"热带"},
+  EGY:{continent:"非洲",climate:"沙漠"},GHA:{continent:"非洲",climate:"热带"},
+  ALG:{continent:"非洲",climate:"沙漠/地中海"},CIV:{continent:"非洲",climate:"热带"},
+  TUN:{continent:"非洲",climate:"地中海"},COD:{continent:"非洲",climate:"热带"},
+  RSA:{continent:"非洲",climate:"温带高原"},CPV:{continent:"非洲",climate:"热带干燥"},
+  // Asia - varied
+  JPN:{continent:"亚洲",climate:"温带"},KOR:{continent:"亚洲",climate:"温带大陆"},
+  IRN:{continent:"亚洲",climate:"沙漠/高原"},KSA:{continent:"亚洲",climate:"沙漠"},
+  QAT:{continent:"亚洲",climate:"沙漠"},AUS:{continent:"大洋洲",climate:"温带/亚热带"},
+  UZB:{continent:"亚洲",climate:"大陆干燥"},JOR:{continent:"亚洲",climate:"沙漠"},
+  IRQ:{continent:"亚洲",climate:"沙漠"},
+  // North/Central America
+  USA:{continent:"北美",climate:"温带/多样"},MEX:{continent:"北美",climate:"高原/亚热带"},
+  CAN:{continent:"北美",climate:"温带大陆"},PAN:{continent:"中北美",climate:"热带"},
+  HAI:{continent:"中北美",climate:"热带"},CUW:{continent:"中北美",climate:"热带干燥"},
+  // Oceania
+  NZL:{continent:"大洋洲",climate:"温带海洋"}
+};
+
+// ============ VENUE ENVIRONMENT DATA ============
+const VENUES = {
+  "墨西哥城":      {altitude:2240,climate:"高原",indoor:false,temp:22,humidity:"干燥",note:"超高海拔2240m，客队下半场体力断崖式下滑"},
+  "瓜达拉哈拉":    {altitude:1566,climate:"高原",indoor:false,temp:24,humidity:"干燥",note:"中高海拔1566m，对非高原球队有明显影响"},
+  "蒙特雷":        {altitude:537,climate:"半干旱",indoor:false,temp:28,humidity:"干燥",note:"中低海拔，夏季高温干燥"},
+  "多伦多":        {altitude:76,climate:"温带",indoor:false,temp:22,humidity:"适中",note:"湖滨城市，夏季温和"},
+  "温哥华":        {altitude:2,climate:"温带海洋",indoor:true,temp:20,humidity:"适中",note:"室内球场BC Place，恒温恒湿"},
+  "洛杉矶":        {altitude:73,climate:"地中海",indoor:true,temp:24,humidity:"干燥",note:"室内SoFi Stadium，恒温"},
+  "纽约/新泽西":   {altitude:2,climate:"温带",indoor:false,temp:26,humidity:"适中",note:"大都会人寿体育场，决赛场地"},
+  "波士顿":        {altitude:88,climate:"温带",indoor:false,temp:22,humidity:"适中",note:"吉列体育场，夏季凉爽"},
+  "达拉斯":        {altitude:131,climate:"亚热带",indoor:true,temp:32,humidity:"潮湿",note:"AT&T室内球场，恒温"},
+  "亚特兰大":      {altitude:320,climate:"亚热带",indoor:true,temp:30,humidity:"潮湿",note:"梅赛德斯奔驰室内球场"},
+  "西雅图":        {altitude:50,climate:"温带海洋",indoor:false,temp:18,humidity:"潮湿",note:"卢门球场，凉爽多雨"},
+  "费城":          {altitude:12,climate:"温带",indoor:false,temp:27,humidity:"适中",note:"林肯金融球场"},
+  "休斯敦":        {altitude:15,climate:"亚热带",indoor:true,temp:33,humidity:"湿热",note:"NRG室内球场，恒温"},
+  "堪萨斯城":      {altitude:277,climate:"温带大陆",indoor:false,temp:28,humidity:"适中",note:"箭头体育场，平原城市"},
+  "旧金山湾区":    {altitude:4,climate:"地中海",indoor:false,temp:21,humidity:"干燥",note:"李维斯球场，夏季凉爽干燥"},
+  "迈阿密":        {altitude:2,climate:"热带",indoor:false,temp:32,humidity:"湿热",note:"硬石球场，高温高湿，体能消耗大"},
+};
+
+// ============ 2026 WORLD CUP OFFICIAL MATCH SCHEDULE ============
+const SCHEDULE = [
+  // Matchday 1
+  {id:"m01",date:"6月12日",time:"03:00",round:"A组第1轮",home:"MEX",away:"RSA",venue:"墨西哥城"},
+  {id:"m02",date:"6月12日",time:"10:00",round:"A组第1轮",home:"KOR",away:"CZE",venue:"瓜达拉哈拉"},
+  {id:"m03",date:"6月13日",time:"03:00",round:"B组第1轮",home:"CAN",away:"BIH",venue:"多伦多"},
+  {id:"m04",date:"6月13日",time:"09:00",round:"D组第1轮",home:"USA",away:"PAR",venue:"洛杉矶"},
+  {id:"m05",date:"6月14日",time:"03:00",round:"B组第1轮",home:"QAT",away:"SUI",venue:"旧金山湾区"},
+  {id:"m06",date:"6月14日",time:"06:00",round:"C组第1轮",home:"BRA",away:"MAR",venue:"纽约/新泽西"},
+  {id:"m07",date:"6月14日",time:"09:00",round:"C组第1轮",home:"HAI",away:"SCO",venue:"波士顿"},
+  {id:"m08",date:"6月14日",time:"12:00",round:"D组第1轮",home:"AUS",away:"TUR",venue:"温哥华"},
+  {id:"m09",date:"6月15日",time:"01:00",round:"E组第1轮",home:"GER",away:"CUW",venue:"休斯敦"},
+  {id:"m10",date:"6月15日",time:"04:00",round:"F组第1轮",home:"NED",away:"JPN",venue:"达拉斯"},
+  {id:"m11",date:"6月15日",time:"07:00",round:"E组第1轮",home:"CIV",away:"ECU",venue:"费城"},
+  {id:"m12",date:"6月15日",time:"10:00",round:"F组第1轮",home:"SWE",away:"TUN",venue:"蒙特雷"},
+  {id:"m13",date:"6月16日",time:"00:00",round:"H组第1轮",home:"ESP",away:"CPV",venue:"亚特兰大"},
+  {id:"m14",date:"6月16日",time:"03:00",round:"G组第1轮",home:"BEL",away:"EGY",venue:"西雅图"},
+  {id:"m15",date:"6月16日",time:"06:00",round:"H组第1轮",home:"KSA",away:"URU",venue:"迈阿密"},
+  {id:"m16",date:"6月16日",time:"09:00",round:"G组第1轮",home:"IRN",away:"NZL",venue:"洛杉矶"},
+  {id:"m17",date:"6月17日",time:"03:00",round:"I组第1轮",home:"FRA",away:"SEN",venue:"纽约/新泽西"},
+  {id:"m18",date:"6月17日",time:"06:00",round:"I组第1轮",home:"IRQ",away:"NOR",venue:"波士顿"},
+  {id:"m19",date:"6月17日",time:"09:00",round:"J组第1轮",home:"ARG",away:"ALG",venue:"堪萨斯城"},
+  {id:"m20",date:"6月17日",time:"12:00",round:"J组第1轮",home:"AUT",away:"JOR",venue:"旧金山湾区"},
+  {id:"m21",date:"6月18日",time:"01:00",round:"K组第1轮",home:"POR",away:"COD",venue:"休斯敦"},
+  {id:"m22",date:"6月18日",time:"04:00",round:"L组第1轮",home:"ENG",away:"CRO",venue:"达拉斯"},
+  {id:"m23",date:"6月18日",time:"07:00",round:"L组第1轮",home:"GHA",away:"PAN",venue:"多伦多"},
+  {id:"m24",date:"6月18日",time:"10:00",round:"K组第1轮",home:"UZB",away:"COL",venue:"墨西哥城"},
+  // Matchday 2
+  {id:"m25",date:"6月19日",time:"00:00",round:"A组第2轮",home:"CZE",away:"RSA",venue:"亚特兰大"},
+  {id:"m26",date:"6月19日",time:"03:00",round:"B组第2轮",home:"SUI",away:"BIH",venue:"洛杉矶"},
+  {id:"m27",date:"6月19日",time:"06:00",round:"B组第2轮",home:"CAN",away:"QAT",venue:"温哥华"},
+  {id:"m28",date:"6月19日",time:"09:00",round:"A组第2轮",home:"MEX",away:"KOR",venue:"瓜达拉哈拉"},
+  {id:"m29",date:"6月20日",time:"03:00",round:"D组第2轮",home:"USA",away:"AUS",venue:"西雅图"},
+  {id:"m30",date:"6月20日",time:"06:00",round:"C组第2轮",home:"SCO",away:"MAR",venue:"波士顿"},
+  {id:"m31",date:"6月20日",time:"09:00",round:"C组第2轮",home:"BRA",away:"HAI",venue:"费城"},
+  {id:"m32",date:"6月20日",time:"12:00",round:"F组第2轮",home:"TUN",away:"JPN",venue:"蒙特雷"},
+  {id:"m33",date:"6月21日",time:"01:00",round:"F组第2轮",home:"NED",away:"SWE",venue:"休斯敦"},
+  {id:"m34",date:"6月21日",time:"04:00",round:"E组第2轮",home:"GER",away:"CIV",venue:"多伦多"},
+  {id:"m35",date:"6月21日",time:"08:00",round:"E组第2轮",home:"ECU",away:"CUW",venue:"堪萨斯城"},
+  {id:"m36",date:"6月22日",time:"00:00",round:"H组第2轮",home:"ESP",away:"KSA",venue:"亚特兰大"},
+  {id:"m37",date:"6月22日",time:"03:00",round:"G组第2轮",home:"BEL",away:"IRN",venue:"洛杉矶"},
+  {id:"m38",date:"6月22日",time:"06:00",round:"H组第2轮",home:"URU",away:"CPV",venue:"迈阿密"},
+  {id:"m39",date:"6月22日",time:"09:00",round:"G组第2轮",home:"NZL",away:"EGY",venue:"温哥华"},
+  {id:"m40",date:"6月23日",time:"01:00",round:"J组第2轮",home:"ARG",away:"AUT",venue:"达拉斯"},
+  {id:"m41",date:"6月23日",time:"05:00",round:"I组第2轮",home:"FRA",away:"IRQ",venue:"费城"},
+  {id:"m42",date:"6月23日",time:"08:00",round:"I组第2轮",home:"NOR",away:"SEN",venue:"纽约/新泽西"},
+  {id:"m43",date:"6月23日",time:"11:00",round:"J组第2轮",home:"JOR",away:"ALG",venue:"旧金山湾区"},
+  {id:"m44",date:"6月24日",time:"01:00",round:"K组第2轮",home:"POR",away:"UZB",venue:"休斯敦"},
+  {id:"m45",date:"6月24日",time:"04:00",round:"L组第2轮",home:"ENG",away:"GHA",venue:"波士顿"},
+  {id:"m46",date:"6月24日",time:"07:00",round:"L组第2轮",home:"PAN",away:"CRO",venue:"多伦多"},
+  {id:"m47",date:"6月24日",time:"10:00",round:"K组第2轮",home:"COL",away:"COD",venue:"瓜达拉哈拉"},
+  // Matchday 3
+  {id:"m48",date:"6月25日",time:"03:00",round:"B组第3轮",home:"CAN",away:"SUI",venue:"温哥华"},
+  {id:"m49",date:"6月25日",time:"03:00",round:"B组第3轮",home:"QAT",away:"BIH",venue:"西雅图"},
+  {id:"m50",date:"6月25日",time:"06:00",round:"C组第3轮",home:"SCO",away:"BRA",venue:"迈阿密"},
+  {id:"m51",date:"6月25日",time:"06:00",round:"C组第3轮",home:"MAR",away:"HAI",venue:"亚特兰大"},
+  {id:"m52",date:"6月25日",time:"09:00",round:"A组第3轮",home:"MEX",away:"CZE",venue:"墨西哥城"},
+  {id:"m53",date:"6月25日",time:"09:00",round:"A组第3轮",home:"KOR",away:"RSA",venue:"蒙特雷"},
+  {id:"m54",date:"6月26日",time:"04:00",round:"E组第3轮",home:"ECU",away:"GER",venue:"纽约/新泽西"},
+  {id:"m55",date:"6月26日",time:"04:00",round:"E组第3轮",home:"CUW",away:"CIV",venue:"费城"},
+  {id:"m56",date:"6月26日",time:"07:00",round:"F组第3轮",home:"TUN",away:"NED",venue:"堪萨斯城"},
+  {id:"m57",date:"6月26日",time:"07:00",round:"F组第3轮",home:"JPN",away:"SWE",venue:"达拉斯"},
+  {id:"m58",date:"6月26日",time:"10:00",round:"D组第3轮",home:"USA",away:"TUR",venue:"洛杉矶"},
+  {id:"m59",date:"6月26日",time:"10:00",round:"D组第3轮",home:"PAR",away:"AUS",venue:"旧金山湾区"},
+  {id:"m60",date:"6月27日",time:"03:00",round:"I组第3轮",home:"NOR",away:"FRA",venue:"波士顿"},
+  {id:"m61",date:"6月27日",time:"03:00",round:"I组第3轮",home:"SEN",away:"IRQ",venue:"多伦多"},
+  {id:"m62",date:"6月27日",time:"08:00",round:"H组第3轮",home:"URU",away:"ESP",venue:"瓜达拉哈拉"},
+  {id:"m63",date:"6月27日",time:"08:00",round:"H组第3轮",home:"CPV",away:"KSA",venue:"休斯敦"},
+  {id:"m64",date:"6月27日",time:"11:00",round:"G组第3轮",home:"NZL",away:"BEL",venue:"温哥华"},
+  {id:"m65",date:"6月27日",time:"11:00",round:"G组第3轮",home:"EGY",away:"IRN",venue:"西雅图"},
+  {id:"m66",date:"6月28日",time:"10:00",round:"J组第3轮",home:"ALG",away:"AUT",venue:"堪萨斯城"},
+  {id:"m67",date:"6月28日",time:"05:00",round:"L组第3轮",home:"PAN",away:"ENG",venue:"纽约/新泽西"},
+  {id:"m68",date:"6月28日",time:"05:00",round:"L组第3轮",home:"CRO",away:"GHA",venue:"费城"},
+  {id:"m69",date:"6月28日",time:"07:30",round:"K组第3轮",home:"COL",away:"POR",venue:"迈阿密"},
+  {id:"m70",date:"6月28日",time:"07:30",round:"K组第3轮",home:"UZB",away:"COD",venue:"亚特兰大"},
+  {id:"m71",date:"6月28日",time:"10:00",round:"J组第3轮",home:"JOR",away:"ARG",venue:"达拉斯"}
+];
+
+// ============ TEAM ROSTERS (Squad + Coach + Formation) ============
+const ROSTERS = {
+ARG: {
+  coach:"利昂内尔·斯卡洛尼",
+  formation:"4-3-3",
+  squad:[
+    {name:"埃米利亚诺·马丁内斯",pos:"门将",rating:89,club:"阿斯顿维拉",starter:true},
+    {name:"鲁利",pos:"门将",rating:80,club:"阿贾克斯",starter:false},
+    {name:"纳维尔·莫利纳",pos:"右后卫",rating:85,club:"马德里竞技",starter:true},
+    {name:"克里斯蒂安·罗梅罗",pos:"中后卫",rating:88,club:"托特纳姆热刺",starter:true},
+    {name:"尼古拉斯·奥塔门迪",pos:"中后卫",rating:85,club:"本菲卡",starter:true},
+    {name:"马科斯·阿库尼亚",pos:"左后卫",rating:83,club:"塞维利亚",starter:true},
+    {name:"利桑德罗·马丁内斯",pos:"中后卫",rating:86,club:"曼联",starter:false},
+    {name:"蒙铁尔",pos:"右后卫",rating:82,club:"塞维利亚",starter:false},
+    {name:"塔利亚菲科",pos:"左后卫",rating:81,club:"里昂",starter:false},
+    {name:"罗德里戈·德保罗",pos:"中前卫",rating:87,club:"马德里竞技",starter:true},
+    {name:"恩佐·费尔南德斯",pos:"中前卫",rating:86,club:"切尔西",starter:true},
+    {name:"亚历克西斯·麦卡利斯特",pos:"中前卫",rating:87,club:"利物浦",starter:true},
+    {name:"莱安德罗·帕雷德斯",pos:"后腰",rating:84,club:"罗马",starter:false},
+    {name:"洛塞尔索",pos:"中前卫",rating:82,club:"托特纳姆热刺",starter:false},
+    {name:"利昂内尔·梅西",pos:"右边锋",rating:94,club:"国际迈阿密",starter:true},
+    {name:"劳塔罗·马丁内斯",pos:"中锋",rating:89,club:"国际米兰",starter:true},
+    {name:"胡利安·阿尔瓦雷斯",pos:"中锋",rating:88,club:"马德里竞技",starter:true},
+    {name:"加纳乔",pos:"左边锋",rating:85,club:"曼联",starter:false},
+    {name:"迪马利亚",pos:"右边锋",rating:84,club:"本菲卡",starter:false},
+    {name:"尼古拉斯·冈萨雷斯",pos:"左边锋",rating:82,club:"佛罗伦萨",starter:false}
+  ]
+},
+BRA: {
+  coach:"卡洛·安切洛蒂",
+  formation:"4-3-3",
+  squad:[
+    {name:"阿利松",pos:"门将",rating:89,club:"利物浦",starter:true},
+    {name:"埃德森",pos:"门将",rating:87,club:"费内巴切",starter:false},
+    {name:"达尼洛",pos:"右后卫",rating:83,club:"弗拉门戈",starter:true},
+    {name:"马尔基尼奥斯",pos:"中后卫",rating:86,club:"巴黎圣日耳曼",starter:true},
+    {name:"加布里埃尔",pos:"中后卫",rating:87,club:"阿森纳",starter:true},
+    {name:"布雷默",pos:"中后卫",rating:85,club:"尤文图斯",starter:false},
+    {name:"卡洛斯·奥古斯托",pos:"左后卫",rating:82,club:"国际米兰",starter:true},
+    {name:"万德森",pos:"右后卫",rating:81,club:"摩纳哥",starter:false},
+    {name:"卡塞米罗",pos:"后腰",rating:87,club:"曼联",starter:true},
+    {name:"布鲁诺·吉马良斯",pos:"中前卫",rating:88,club:"纽卡斯尔",starter:true},
+    {name:"卢卡斯·帕克塔",pos:"中前卫",rating:86,club:"弗拉门戈",starter:true},
+    {name:"乔林顿",pos:"中前卫",rating:84,club:"纽卡斯尔",starter:false},
+    {name:"安德烈",pos:"后腰",rating:83,club:"狼队",starter:false},
+    {name:"维尼修斯",pos:"左边锋",rating:93,club:"皇家马德里",starter:true},
+    {name:"罗德里戈",pos:"右边锋",rating:86,club:"皇家马德里",starter:true},
+    {name:"恩德里克",pos:"中锋",rating:83,club:"皇家马德里",starter:true},
+    {name:"拉菲尼亚",pos:"右边锋",rating:89,club:"巴塞罗那",starter:false},
+    {name:"马丁内利",pos:"左边锋",rating:85,club:"阿森纳",starter:false},
+    {name:"萨维奥",pos:"右边锋",rating:84,club:"曼城",starter:false},
+    {name:"伊戈尔·热苏斯",pos:"中锋",rating:82,club:"博塔弗戈",starter:false}
+  ]
+},
+FRA: {
+  coach:"迪迪埃·德尚",
+  formation:"4-2-3-1",
+  squad:[
+    {name:"迈尼昂",pos:"门将",rating:88,club:"AC米兰",starter:true},
+    {name:"桑巴",pos:"门将",rating:81,club:"朗斯",starter:false},
+    {name:"孔德",pos:"右后卫",rating:86,club:"巴塞罗那",starter:true},
+    {name:"萨利巴",pos:"中后卫",rating:88,club:"阿森纳",starter:true},
+    {name:"于帕梅卡诺",pos:"中后卫",rating:85,club:"拜仁慕尼黑",starter:true},
+    {name:"特奥·埃尔南德斯",pos:"左后卫",rating:87,club:"AC米兰",starter:true},
+    {name:"科纳特",pos:"中后卫",rating:84,club:"利物浦",starter:false},
+    {name:"门迪",pos:"左后卫",rating:82,club:"皇家马德里",starter:false},
+    {name:"克洛斯",pos:"右后卫",rating:81,club:"马赛",starter:false},
+    {name:"楚阿梅尼",pos:"后腰",rating:87,club:"皇家马德里",starter:true},
+    {name:"卡马文加",pos:"后腰",rating:86,club:"皇家马德里",starter:true},
+    {name:"拉比奥",pos:"中前卫",rating:84,club:"马赛",starter:false},
+    {name:"埃梅里",pos:"中前卫",rating:83,club:"巴黎圣日耳曼",starter:false},
+    {name:"格列兹曼",pos:"前腰",rating:89,club:"马德里竞技",starter:true},
+    {name:"姆巴佩",pos:"左边锋",rating:97,club:"皇家马德里",starter:true},
+    {name:"登贝莱",pos:"右边锋",rating:89,club:"巴黎圣日耳曼",starter:true},
+    {name:"科洛·穆阿尼",pos:"中锋",rating:84,club:"巴黎圣日耳曼",starter:true},
+    {name:"巴尔科拉",pos:"左边锋",rating:85,club:"巴黎圣日耳曼",starter:false},
+    {name:"马库斯·图拉姆",pos:"中锋",rating:84,club:"国际米兰",starter:false},
+    {name:"奥利塞",pos:"右边锋",rating:83,club:"拜仁慕尼黑",starter:false}
+  ]
+},
+ESP: {
+  coach:"路易斯·德拉富恩特",
+  formation:"4-3-3",
+  squad:[
+    {name:"乌奈·西蒙",pos:"门将",rating:86,club:"毕尔巴鄂竞技",starter:true},
+    {name:"拉亚",pos:"门将",rating:85,club:"阿森纳",starter:false},
+    {name:"波罗",pos:"右后卫",rating:85,club:"托特纳姆热刺",starter:true},
+    {name:"库巴西",pos:"中后卫",rating:85,club:"巴塞罗那",starter:true},
+    {name:"莱诺曼德",pos:"中后卫",rating:84,club:"马德里竞技",starter:true},
+    {name:"库库雷利亚",pos:"左后卫",rating:84,club:"切尔西",starter:true},
+    {name:"维维安",pos:"中后卫",rating:83,club:"毕尔巴鄂竞技",starter:false},
+    {name:"格里马尔多",pos:"左后卫",rating:85,club:"勒沃库森",starter:false},
+    {name:"罗德里",pos:"后腰",rating:91,club:"曼城",starter:true},
+    {name:"佩德里",pos:"中前卫",rating:89,club:"巴塞罗那",starter:true},
+    {name:"加维",pos:"中前卫",rating:86,club:"巴塞罗那",starter:true},
+    {name:"奥尔莫",pos:"中前卫",rating:87,club:"巴塞罗那",starter:false},
+    {name:"梅里诺",pos:"中前卫",rating:85,club:"阿森纳",starter:false},
+    {name:"苏比门迪",pos:"后腰",rating:84,club:"皇家社会",starter:false},
+    {name:"亚马尔",pos:"右边锋",rating:93,club:"巴塞罗那",starter:true},
+    {name:"尼科·威廉斯",pos:"左边锋",rating:88,club:"毕尔巴鄂竞技",starter:true},
+    {name:"莫拉塔",pos:"中锋",rating:84,club:"加拉塔萨雷",starter:true},
+    {name:"奥亚萨瓦尔",pos:"左边锋",rating:85,club:"皇家社会",starter:false},
+    {name:"何塞卢",pos:"中锋",rating:83,club:"加拉法",starter:false},
+    {name:"萨拉戈萨",pos:"右边锋",rating:82,club:"拜仁慕尼黑",starter:false}
+  ]
+},
+ENG: {
+  coach:"托马斯·图赫尔",
+  formation:"4-2-3-1",
+  squad:[
+    {name:"皮克福德",pos:"门将",rating:85,club:"埃弗顿",starter:true},
+    {name:"拉姆斯代尔",pos:"门将",rating:83,club:"南安普顿",starter:false},
+    {name:"阿诺德",pos:"右后卫",rating:86,club:"皇家马德里",starter:true},
+    {name:"斯通斯",pos:"中后卫",rating:85,club:"曼城",starter:true},
+    {name:"格伊",pos:"中后卫",rating:84,club:"水晶宫",starter:true},
+    {name:"卢克·肖",pos:"左后卫",rating:83,club:"曼联",starter:true},
+    {name:"沃克",pos:"右后卫",rating:82,club:"AC米兰",starter:false},
+    {name:"科尔维尔",pos:"中后卫",rating:83,club:"切尔西",starter:false},
+    {name:"赖斯",pos:"后腰",rating:89,club:"阿森纳",starter:true},
+    {name:"贝林厄姆",pos:"中前卫",rating:92,club:"皇家马德里",starter:true},
+    {name:"帕尔默",pos:"前腰",rating:87,club:"切尔西",starter:true},
+    {name:"梅努",pos:"中前卫",rating:84,club:"曼联",starter:false},
+    {name:"加拉格尔",pos:"中前卫",rating:83,club:"马德里竞技",starter:false},
+    {name:"福登",pos:"右边锋",rating:87,club:"曼城",starter:true},
+    {name:"萨卡",pos:"右边锋",rating:88,club:"阿森纳",starter:true},
+    {name:"哈里·凯恩",pos:"中锋",rating:92,club:"拜仁慕尼黑",starter:true},
+    {name:"戈登",pos:"左边锋",rating:85,club:"纽卡斯尔",starter:false},
+    {name:"沃特金斯",pos:"中锋",rating:84,club:"阿斯顿维拉",starter:false},
+    {name:"鲍恩",pos:"右边锋",rating:83,club:"西汉姆联",starter:false},
+    {name:"埃泽",pos:"前腰",rating:84,club:"水晶宫",starter:false}
+  ]
+},
+GER: {
+  coach:"尤利安·纳格尔斯曼",
+  formation:"4-2-3-1",
+  squad:[
+    {name:"特尔施特根",pos:"门将",rating:87,club:"巴塞罗那",starter:true},
+    {name:"鲍曼",pos:"门将",rating:83,club:"霍芬海姆",starter:false},
+    {name:"基米希",pos:"右后卫",rating:87,club:"拜仁慕尼黑",starter:true},
+    {name:"吕迪格",pos:"中后卫",rating:87,club:"皇家马德里",starter:true},
+    {name:"施洛特贝克",pos:"中后卫",rating:85,club:"多特蒙德",starter:true},
+    {name:"米特尔施泰特",pos:"左后卫",rating:83,club:"斯图加特",starter:true},
+    {name:"塔",pos:"中后卫",rating:84,club:"勒沃库森",starter:false},
+    {name:"劳姆",pos:"左后卫",rating:83,club:"莱比锡",starter:false},
+    {name:"安德里希",pos:"后腰",rating:85,club:"勒沃库森",starter:true},
+    {name:"穆西亚拉",pos:"前腰",rating:91,club:"拜仁慕尼黑",starter:true},
+    {name:"维尔茨",pos:"前腰",rating:90,club:"勒沃库森",starter:true},
+    {name:"格罗斯",pos:"中前卫",rating:84,club:"多特蒙德",starter:false},
+    {name:"帕夫洛维奇",pos:"后腰",rating:83,club:"拜仁慕尼黑",starter:false},
+    {name:"哈弗茨",pos:"前腰",rating:86,club:"阿森纳",starter:true},
+    {name:"萨内",pos:"右边锋",rating:85,club:"拜仁慕尼黑",starter:true},
+    {name:"菲尔克鲁格",pos:"中锋",rating:84,club:"西汉姆联",starter:true},
+    {name:"格纳布里",pos:"左边锋",rating:83,club:"拜仁慕尼黑",starter:false},
+    {name:"阿德耶米",pos:"右边锋",rating:84,club:"多特蒙德",starter:false},
+    {name:"翁达夫",pos:"中锋",rating:82,club:"斯图加特",starter:false},
+    {name:"拜尔",pos:"左边锋",rating:82,club:"多特蒙德",starter:false}
+  ]
+},
+POR: {
+  coach:"罗伯托·马丁内斯",
+  formation:"4-3-3",
+  squad:[
+    {name:"迪奥戈·科斯塔",pos:"门将",rating:87,club:"波尔图",starter:true},
+    {name:"若泽·萨",pos:"门将",rating:83,club:"狼队",starter:false},
+    {name:"若昂·内维斯",pos:"右后卫",rating:82,club:"巴黎圣日耳曼",starter:false},
+    {name:"鲁本·迪亚斯",pos:"中后卫",rating:88,club:"曼城",starter:true},
+    {name:"伊纳西奥",pos:"中后卫",rating:84,club:"葡萄牙体育",starter:true},
+    {name:"努诺·门德斯",pos:"左后卫",rating:87,club:"巴黎圣日耳曼",starter:true},
+    {name:"坎塞洛",pos:"右后卫",rating:85,club:"利雅得新月",starter:true},
+    {name:"安东尼奥·席尔瓦",pos:"中后卫",rating:83,club:"本菲卡",starter:false},
+    {name:"维蒂尼亚",pos:"中前卫",rating:88,club:"巴黎圣日耳曼",starter:true},
+    {name:"鲁本·内维斯",pos:"后腰",rating:85,club:"利雅得新月",starter:true},
+    {name:"B费",pos:"中前卫",rating:89,club:"曼联",starter:true},
+    {name:"帕利尼亚",pos:"后腰",rating:85,club:"拜仁慕尼黑",starter:false},
+    {name:"若昂·内维斯(V)",pos:"中前卫",rating:84,club:"巴黎圣日耳曼",starter:false},
+    {name:"拉斐尔·莱奥",pos:"左边锋",rating:89,club:"AC米兰",starter:true},
+    {name:"弗朗西斯科·孔塞桑",pos:"右边锋",rating:83,club:"尤文图斯",starter:false},
+    {name:"C罗",pos:"中锋",rating:88,club:"利雅得胜利",starter:true},
+    {name:"若塔",pos:"中锋",rating:86,club:"利物浦",starter:false},
+    {name:"菲利克斯",pos:"前锋",rating:85,club:"切尔西",starter:false},
+    {name:"佩德罗·内托",pos:"右边锋",rating:84,club:"切尔西",starter:true},
+    {name:"拉莫斯",pos:"中锋",rating:84,club:"巴黎圣日耳曼",starter:false}
+  ]
+},
+NED: {
+  coach:"罗纳德·科曼",
+  formation:"4-3-3",
+  squad:[
+    {name:"弗莱肯",pos:"门将",rating:84,club:"布伦特福德",starter:true},
+    {name:"比洛",pos:"门将",rating:80,club:"费耶诺德",starter:false},
+    {name:"邓弗里斯",pos:"右后卫",rating:86,club:"国际米兰",starter:true},
+    {name:"范戴克",pos:"中后卫",rating:91,club:"利物浦",starter:true},
+    {name:"阿克",pos:"中后卫",rating:86,club:"曼城",starter:true},
+    {name:"德里赫特",pos:"中后卫",rating:85,club:"曼联",starter:false},
+    {name:"范德文",pos:"中后卫",rating:85,club:"托特纳姆热刺",starter:false},
+    {name:"哈托",pos:"左后卫",rating:82,club:"阿贾克斯",starter:true},
+    {name:"弗朗基·德容",pos:"中前卫",rating:88,club:"巴塞罗那",starter:true},
+    {name:"赫拉芬贝赫",pos:"中前卫",rating:86,club:"利物浦",starter:true},
+    {name:"赖因德斯",pos:"中前卫",rating:85,club:"AC米兰",starter:true},
+    {name:"维弗",pos:"后腰",rating:84,club:"费耶诺德",starter:false},
+    {name:"库普梅纳斯",pos:"中前卫",rating:84,club:"尤文图斯",starter:false},
+    {name:"加克波",pos:"左边锋",rating:87,club:"利物浦",starter:true},
+    {name:"哈维·西蒙斯",pos:"前腰",rating:88,club:"莱比锡",starter:true},
+    {name:"马伦",pos:"右边锋",rating:85,club:"多特蒙德",starter:true},
+    {name:"德佩",pos:"中锋",rating:84,club:"科林蒂安",starter:false},
+    {name:"布罗比",pos:"中锋",rating:83,club:"阿贾克斯",starter:false},
+    {name:"贝尔温",pos:"左边锋",rating:82,club:"吉达联合",starter:false},
+    {name:"韦霍斯特",pos:"中锋",rating:82,club:"阿贾克斯",starter:false}
+  ]
+},
+BEL: {
+  coach:"多梅尼科·特德斯科",
+  formation:"4-2-3-1",
+  squad:[
+    {name:"库尔图瓦",pos:"门将",rating:90,club:"皇家马德里",starter:true},
+    {name:"塞尔斯",pos:"门将",rating:81,club:"诺丁汉森林",starter:false},
+    {name:"卡斯塔涅",pos:"右后卫",rating:83,club:"富勒姆",starter:true},
+    {name:"费斯",pos:"中后卫",rating:82,club:"莱斯特城",starter:true},
+    {name:"德巴斯特",pos:"中后卫",rating:83,club:"葡萄牙体育",starter:true},
+    {name:"泰特",pos:"左后卫",rating:81,club:"雷恩",starter:true},
+    {name:"维尔通亨",pos:"中后卫",rating:80,club:"安德莱赫特",starter:false},
+    {name:"奥纳纳",pos:"后腰",rating:85,club:"阿斯顿维拉",starter:true},
+    {name:"拉维亚",pos:"后腰",rating:83,club:"切尔西",starter:true},
+    {name:"德布劳内",pos:"前腰",rating:93,club:"曼城",starter:true},
+    {name:"蒂勒曼斯",pos:"中前卫",rating:84,club:"阿斯顿维拉",starter:false},
+    {name:"曼加拉",pos:"后腰",rating:81,club:"埃弗顿",starter:false},
+    {name:"多库",pos:"左边锋",rating:87,club:"曼城",starter:true},
+    {name:"巴卡约科",pos:"右边锋",rating:84,club:"埃因霍温",starter:true},
+    {name:"卢卡库",pos:"中锋",rating:86,club:"那不勒斯",starter:true},
+    {name:"奥蓬达",pos:"中锋",rating:85,club:"莱比锡",starter:false},
+    {name:"特罗萨德",pos:"左边锋",rating:85,club:"阿森纳",starter:false},
+    {name:"德凯特拉雷",pos:"前腰",rating:83,club:"亚特兰大",starter:false},
+    {name:"卢克巴基奥",pos:"右边锋",rating:82,club:"塞维利亚",starter:false}
+  ]
+},
+URU: {
+  coach:"马塞洛·贝尔萨",
+  formation:"4-2-3-1",
+  squad:[
+    {name:"罗切特",pos:"门将",rating:82,club:"国际米兰",starter:true},
+    {name:"南德斯",pos:"右后卫",rating:83,club:"卡利亚里",starter:true},
+    {name:"阿劳霍",pos:"中后卫",rating:87,club:"巴塞罗那",starter:true},
+    {name:"希门尼斯",pos:"中后卫",rating:85,club:"马德里竞技",starter:true},
+    {name:"奥利韦拉",pos:"左后卫",rating:82,club:"那不勒斯",starter:true},
+    {name:"卡塞雷斯",pos:"中后卫",rating:79,club:"美洲",starter:false},
+    {name:"乌加特",pos:"后腰",rating:85,club:"曼联",starter:true},
+    {name:"巴尔韦德",pos:"中前卫",rating:90,club:"皇家马德里",starter:true},
+    {name:"本坦库尔",pos:"中前卫",rating:85,club:"托特纳姆热刺",starter:false},
+    {name:"德拉克鲁斯",pos:"中前卫",rating:84,club:"弗拉门戈",starter:true},
+    {name:"佩利斯特里",pos:"右边锋",rating:83,club:"曼联",starter:true},
+    {name:"努涅斯",pos:"中锋",rating:87,club:"利物浦",starter:true},
+    {name:"马克西·戈麦斯",pos:"中锋",rating:81,club:"特拉布宗体育",starter:false},
+    {name:"卡诺比奥",pos:"左边锋",rating:82,club:"巴拉纳竞技",starter:true},
+    {name:"阿劳霍(M)",pos:"右边锋",rating:80,club:"葡萄牙体育",starter:false},
+    {name:"比尼亚斯",pos:"中锋",rating:79,club:"美洲",starter:false}
+  ]
+},
+CRO: {
+  coach:"兹拉特科·达利奇",
+  formation:"4-3-3",
+  squad:[
+    {name:"利瓦科维奇",pos:"门将",rating:84,club:"费内巴切",starter:true},
+    {name:"尤拉诺维奇",pos:"右后卫",rating:82,club:"柏林联合",starter:true},
+    {name:"格瓦迪奥尔",pos:"中后卫",rating:88,club:"曼城",starter:true},
+    {name:"舒塔洛",pos:"中后卫",rating:83,club:"阿贾克斯",starter:true},
+    {name:"索萨",pos:"左后卫",rating:81,club:"都灵",starter:true},
+    {name:"莫德里奇",pos:"中前卫",rating:88,club:"皇家马德里",starter:true},
+    {name:"科瓦契奇",pos:"中前卫",rating:86,club:"曼城",starter:true},
+    {name:"布罗佐维奇",pos:"后腰",rating:84,club:"利雅得胜利",starter:true},
+    {name:"帕沙利奇",pos:"中前卫",rating:82,club:"亚特兰大",starter:false},
+    {name:"马耶尔",pos:"中前卫",rating:83,club:"沃尔夫斯堡",starter:false},
+    {name:"佩里西奇",pos:"左边锋",rating:84,club:"埃因霍温",starter:true},
+    {name:"克拉马里奇",pos:"右边锋",rating:85,club:"霍芬海姆",starter:true},
+    {name:"布迪米尔",pos:"中锋",rating:83,club:"奥萨苏纳",starter:true},
+    {name:"佩特科维奇",pos:"中锋",rating:81,club:"萨格勒布迪纳摩",starter:false},
+    {name:"伊万努舍茨",pos:"左边锋",rating:82,club:"费耶诺德",starter:false},
+    {name:"奥尔西奇",pos:"左边锋",rating:80,club:"特拉布宗体育",starter:false}
+  ]
+},
+MAR: {
+  coach:"瓦利德·雷格拉吉",
+  formation:"4-1-4-1",
+  squad:[
+    {name:"布努",pos:"门将",rating:87,club:"利雅得新月",starter:true},
+    {name:"阿什拉夫",pos:"右后卫",rating:89,club:"巴黎圣日耳曼",starter:true},
+    {name:"阿格尔德",pos:"中后卫",rating:84,club:"西汉姆联",starter:true},
+    {name:"赛斯",pos:"中后卫",rating:82,club:"利雅得青年",starter:true},
+    {name:"马兹拉维",pos:"左后卫",rating:85,club:"曼联",starter:true},
+    {name:"阿姆拉巴特",pos:"后腰",rating:84,club:"曼联",starter:true},
+    {name:"齐耶赫",pos:"右边锋",rating:86,club:"加拉塔萨雷",starter:true},
+    {name:"欧纳希",pos:"中前卫",rating:85,club:"马赛",starter:true},
+    {name:"迪亚斯",pos:"中前卫",rating:86,club:"皇家马德里",starter:true},
+    {name:"布法尔",pos:"左边锋",rating:82,club:"卡塔尔体育",starter:true},
+    {name:"恩内斯里",pos:"中锋",rating:85,club:"费内巴切",starter:true},
+    {name:"哈穆德",pos:"右边锋",rating:80,club:"拉贾竞技",starter:false},
+    {name:"阿德利",pos:"中前卫",rating:83,club:"AC米兰",starter:false},
+    {name:"萨伊巴里",pos:"左前卫",rating:82,club:"埃因霍温",starter:false},
+    {name:"凯比",pos:"中锋",rating:81,club:"安特卫普",starter:false},
+    {name:"卡迪",pos:"中锋",rating:80,club:"布鲁日",starter:false}
+  ]
+},
+JPN: {
+  coach:"森保一",
+  formation:"3-4-2-1",
+  squad:[
+    {name:"铃木彩艳",pos:"门将",rating:83,club:"帕尔马",starter:true},
+    {name:"板仓滉",pos:"中后卫",rating:84,club:"门兴格拉德巴赫",starter:true},
+    {name:"远藤航",pos:"中后卫",rating:84,club:"利物浦",starter:true},
+    {name:"富安健洋",pos:"中后卫",rating:85,club:"阿森纳",starter:true},
+    {name:"三笘薰",pos:"左翼卫",rating:88,club:"布莱顿",starter:true},
+    {name:"久保建英",pos:"右翼卫",rating:87,club:"皇家社会",starter:true},
+    {name:"守田英正",pos:"后腰",rating:84,club:"葡萄牙体育",starter:true},
+    {name:"田中碧",pos:"后腰",rating:83,club:"利兹联",starter:true},
+    {name:"镰田大地",pos:"前腰",rating:85,club:"水晶宫",starter:true},
+    {name:"南野拓实",pos:"前腰",rating:84,club:"摩纳哥",starter:true},
+    {name:"上田绮世",pos:"中锋",rating:83,club:"费耶诺德",starter:true},
+    {name:"堂安律",pos:"右边锋",rating:84,club:"弗赖堡",starter:false},
+    {name:"中村敬斗",pos:"左边锋",rating:82,club:"兰斯",starter:false},
+    {name:"町田浩树",pos:"中后卫",rating:81,club:"圣吉罗斯",starter:false},
+    {name:"伊藤洋辉",pos:"中后卫",rating:82,club:"拜仁慕尼黑",starter:false},
+    {name:"古桥亨梧",pos:"中锋",rating:83,club:"雷恩",starter:false}
+  ]
+},
+KOR: {
+  coach:"洪明甫",
+  formation:"4-2-3-1",
+  squad:[
+    {name:"赵贤祐",pos:"门将",rating:81,club:"蔚山现代",starter:true},
+    {name:"薛英佑",pos:"右后卫",rating:80,club:"蔚山现代",starter:true},
+    {name:"金玟哉",pos:"中后卫",rating:88,club:"拜仁慕尼黑",starter:true},
+    {name:"金英权",pos:"中后卫",rating:80,club:"蔚山现代",starter:true},
+    {name:"金珍洙",pos:"左后卫",rating:80,club:"全北现代",starter:true},
+    {name:"朴镕宇",pos:"后腰",rating:81,club:"艾因",starter:true},
+    {name:"李刚仁",pos:"中前卫",rating:87,club:"巴黎圣日耳曼",starter:true},
+    {name:"孙兴慜",pos:"左边锋",rating:89,club:"托特纳姆热刺",starter:true},
+    {name:"黄喜灿",pos:"左边锋",rating:85,club:"狼队",starter:true},
+    {name:"李在成",pos:"前腰",rating:83,club:"美因茨",starter:true},
+    {name:"吴世勋",pos:"中锋",rating:81,club:"町田泽维亚",starter:true},
+    {name:"黄仁范",pos:"中前卫",rating:82,club:"费耶诺德",starter:false},
+    {name:"裴俊浩",pos:"右边锋",rating:81,club:"斯托克城",starter:false},
+    {name:"郑升炫",pos:"中后卫",rating:79,club:"蔚山现代",starter:false},
+    {name:"李明载",pos:"左后卫",rating:78,club:"蔚山现代",starter:false},
+    {name:"曹圭成",pos:"中锋",rating:80,club:"中日德兰",starter:false}
+  ]
+},
+USA: {
+  coach:"马西米利亚诺·阿莱格里",
+  formation:"4-3-3",
+  squad:[
+    {name:"特纳",pos:"门将",rating:82,club:"水晶宫",starter:true},
+    {name:"德斯特",pos:"右后卫",rating:84,club:"埃因霍温",starter:true},
+    {name:"理查兹",pos:"中后卫",rating:82,club:"水晶宫",starter:true},
+    {name:"雷姆",pos:"中后卫",rating:81,club:"富勒姆",starter:true},
+    {name:"罗宾逊",pos:"左后卫",rating:84,club:"富勒姆",starter:true},
+    {name:"麦肯尼",pos:"中前卫",rating:84,club:"尤文图斯",starter:true},
+    {name:"亚当斯",pos:"后腰",rating:83,club:"伯恩茅斯",starter:true},
+    {name:"雷纳",pos:"中前卫",rating:85,club:"多特蒙德",starter:true},
+    {name:"普利西奇",pos:"左边锋",rating:88,club:"AC米兰",starter:true},
+    {name:"巴洛贡",pos:"中锋",rating:84,club:"摩纳哥",starter:true},
+    {name:"蒂莫西·维阿",pos:"右边锋",rating:83,club:"尤文图斯",starter:true},
+    {name:"佩皮",pos:"中锋",rating:82,club:"埃因霍温",starter:false},
+    {name:"阿伦森",pos:"前腰",rating:83,club:"利兹联",starter:false},
+    {name:"卡多索",pos:"后腰",rating:81,club:"皇家贝蒂斯",starter:false},
+    {name:"穆萨",pos:"中前卫",rating:82,club:"AC米兰",starter:false},
+    {name:"特西曼",pos:"右边锋",rating:80,club:"费耶诺德",starter:false}
+  ]
+},
+MEX: {
+  coach:"哈维尔·阿吉雷",
+  formation:"4-3-3",
+  squad:[
+    {name:"奥乔亚",pos:"门将",rating:83,club:"萨勒尼塔纳",starter:true},
+    {name:"豪尔赫·桑切斯",pos:"右后卫",rating:81,club:"阿贾克斯",starter:true},
+    {name:"蒙特斯",pos:"中后卫",rating:82,club:"阿尔梅里亚",starter:true},
+    {name:"巴斯克斯",pos:"中后卫",rating:81,club:"热那亚",starter:true},
+    {name:"加利亚多",pos:"左后卫",rating:80,club:"蒙特雷",starter:true},
+    {name:"埃德森·阿尔瓦雷斯",pos:"后腰",rating:85,club:"西汉姆联",starter:true},
+    {name:"查韦斯",pos:"中前卫",rating:82,club:"莫斯科迪纳摩",starter:true},
+    {name:"路易斯·罗莫",pos:"中前卫",rating:81,club:"蒙特雷",starter:true},
+    {name:"希门尼斯",pos:"中锋",rating:85,club:"富勒姆",starter:true},
+    {name:"洛萨诺",pos:"左边锋",rating:84,club:"埃因霍温",starter:true},
+    {name:"维加",pos:"右边锋",rating:83,club:"蒙特雷",starter:true},
+    {name:"亨利·马丁",pos:"中锋",rating:82,club:"美洲",starter:false},
+    {name:"皮内达",pos:"中前卫",rating:80,club:"雅典AEK",starter:false},
+    {name:"古斯曼",pos:"右边锋",rating:80,club:"帕丘卡",starter:false},
+    {name:"安图纳",pos:"右边锋",rating:79,club:"蓝十字",starter:false}
+  ]
+},
+CAN: {
+  coach:"杰西·马什",
+  formation:"4-4-2",
+  squad:[
+    {name:"博里安",pos:"门将",rating:80,club:"蒙特利尔",starter:true},
+    {name:"约翰斯顿",pos:"右后卫",rating:81,club:"凯尔特人",starter:true},
+    {name:"邦比托",pos:"中后卫",rating:80,club:"尼斯",starter:true},
+    {name:"科尼利厄斯",pos:"中后卫",rating:79,club:"马尔默",starter:true},
+    {name:"阿方索·戴维斯",pos:"左后卫",rating:88,club:"拜仁慕尼黑",starter:true},
+    {name:"布坎南",pos:"右前卫",rating:84,club:"国际米兰",starter:true},
+    {name:"科内",pos:"中前卫",rating:82,club:"沃特福德",starter:true},
+    {name:"欧斯塔基奥",pos:"中前卫",rating:83,club:"波尔图",starter:true},
+    {name:"米拉尔",pos:"左前卫",rating:81,club:"巴塞尔",starter:true},
+    {name:"乔纳森·戴维",pos:"中锋",rating:87,club:"里尔",starter:true},
+    {name:"拉林",pos:"中锋",rating:83,club:"马洛卡",starter:true},
+    {name:"奥索里奥",pos:"右前卫",rating:80,club:"多伦多FC",starter:false},
+    {name:"乔尼瑞",pos:"中锋",rating:79,club:"温哥华白帽",starter:false},
+    {name:"拉尔贾",pos:"中前卫",rating:80,club:"洛杉矶FC",starter:false},
+    {name:"肖尔",pos:"中后卫",rating:78,club:"迈阿密国际",starter:false}
+  ]
+},
+SEN: {
+  coach:"阿利乌·西塞",
+  formation:"4-2-3-1",
+  squad:[
+    {name:"爱德华·门迪",pos:"门将",rating:85,club:"吉达国民",starter:true},
+    {name:"雅各布斯",pos:"右后卫",rating:82,club:"伯恩利",starter:true},
+    {name:"库利巴利",pos:"中后卫",rating:86,club:"利雅得新月",starter:true},
+    {name:"迪亚洛",pos:"中后卫",rating:83,club:"吉达联合",starter:true},
+    {name:"巴洛·图雷",pos:"左后卫",rating:81,club:"富勒姆",starter:true},
+    {name:"格耶",pos:"后腰",rating:84,club:"埃弗顿",starter:true},
+    {name:"帕佩·萨尔",pos:"后腰",rating:84,club:"托特纳姆热刺",starter:true},
+    {name:"伊斯梅拉·萨尔",pos:"右边锋",rating:86,club:"马赛",starter:true},
+    {name:"杰克逊",pos:"前腰",rating:83,club:"水晶宫",starter:true},
+    {name:"马内",pos:"左边锋",rating:87,club:"利雅得胜利",starter:true},
+    {name:"雅克松",pos:"中锋",rating:85,club:"切尔西",starter:true},
+    {name:"迪亚塔",pos:"右边锋",rating:82,club:"摩纳哥",starter:false},
+    {name:"尼亚斯",pos:"中锋",rating:81,club:"埃弗顿",starter:false},
+    {name:"卡马拉",pos:"中前卫",rating:83,club:"摩纳哥",starter:false},
+    {name:"西马",pos:"左边锋",rating:80,club:"格拉斯哥流浪者",starter:false}
+  ]
+},
+NOR: {
+  coach:"斯托莱·索尔巴肯",
+  formation:"4-3-3",
+  squad:[
+    {name:"尼兰德",pos:"门将",rating:82,club:"塞维利亚",starter:true},
+    {name:"莱尔森",pos:"右后卫",rating:83,club:"多特蒙德",starter:true},
+    {name:"阿耶尔",pos:"中后卫",rating:81,club:"布伦特福德",starter:true},
+    {name:"奥斯蒂高",pos:"中后卫",rating:80,club:"雷恩",starter:true},
+    {name:"沃尔夫",pos:"左后卫",rating:81,club:"阿尔克马尔",starter:true},
+    {name:"厄德高",pos:"中前卫",rating:89,club:"阿森纳",starter:true},
+    {name:"贝格",pos:"后腰",rating:84,club:"伯恩利",starter:true},
+    {name:"博格",pos:"中前卫",rating:83,club:"马尔默",starter:true},
+    {name:"努萨",pos:"右边锋",rating:84,club:"莱比锡",starter:true},
+    {name:"哈兰德",pos:"中锋",rating:96,club:"曼城",starter:true},
+    {name:"索尔洛特",pos:"左边锋",rating:85,club:"马德里竞技",starter:true},
+    {name:"托斯比",pos:"中前卫",rating:80,club:"热那亚",starter:false},
+    {name:"豪格",pos:"右边锋",rating:80,club:"法兰克福",starter:false},
+    {name:"拉森",pos:"中锋",rating:82,club:"狼队",starter:false},
+    {name:"梅林",pos:"左后卫",rating:79,club:"哥本哈根",starter:false}
+  ]
+},
+COL: {
+  coach:"内斯托尔·洛伦索",
+  formation:"4-2-3-1",
+  squad:[
+    {name:"巴尔加斯",pos:"门将",rating:81,club:"弗拉门戈",starter:true},
+    {name:"穆尼奥斯",pos:"右后卫",rating:83,club:"水晶宫",starter:true},
+    {name:"桑切斯",pos:"中后卫",rating:82,club:"加拉塔萨雷",starter:true},
+    {name:"卢库米",pos:"中后卫",rating:82,club:"博洛尼亚",starter:true},
+    {name:"莫希卡",pos:"左后卫",rating:80,club:"马洛卡",starter:true},
+    {name:"莱尔马",pos:"后腰",rating:83,club:"水晶宫",starter:true},
+    {name:"乌里韦",pos:"后腰",rating:82,club:"卡塔尔体育",starter:true},
+    {name:"路易斯·迪亚斯",pos:"左边锋",rating:90,club:"利物浦",starter:true},
+    {name:"J罗",pos:"前腰",rating:85,club:"圣保罗",starter:true},
+    {name:"阿里亚斯",pos:"右边锋",rating:82,club:"弗鲁米嫩塞",starter:true},
+    {name:"博雷",pos:"中锋",rating:84,club:"国际",starter:true},
+    {name:"杜兰",pos:"中锋",rating:83,club:"阿斯顿维拉",starter:false},
+    {name:"西尼斯特拉",pos:"左边锋",rating:81,club:"伯恩茅斯",starter:false},
+    {name:"卡斯塔尼奥",pos:"中前卫",rating:80,club:"蓝十字",starter:false},
+    {name:"米纳",pos:"中后卫",rating:80,club:"卡利亚里",starter:false}
+  ]
+},
+EGY: {
+  coach:"鲁伊·维多利亚",
+  formation:"4-3-3",
+  squad:[
+    {name:"希纳维",pos:"门将",rating:82,club:"开罗国民",starter:true},
+    {name:"哈姆迪",pos:"右后卫",rating:80,club:"金字塔",starter:true},
+    {name:"赫加齐",pos:"中后卫",rating:81,club:"吉达联合",starter:true},
+    {name:"阿卜杜勒莫内姆",pos:"中后卫",rating:80,club:"尼斯",starter:true},
+    {name:"法图赫",pos:"左后卫",rating:80,club:"扎马雷克",starter:true},
+    {name:"埃尔内尼",pos:"后腰",rating:82,club:"加拉塔萨雷",starter:true},
+    {name:"法蒂",pos:"中前卫",rating:81,club:"开罗国民",starter:true},
+    {name:"赛义德",pos:"中前卫",rating:80,club:"金字塔",starter:true},
+    {name:"萨拉赫",pos:"右边锋",rating:93,club:"利物浦",starter:true},
+    {name:"马尔穆什",pos:"左边锋",rating:86,club:"曼城",starter:true},
+    {name:"穆斯塔法·穆罕默德",pos:"中锋",rating:83,club:"南特",starter:true},
+    {name:"特雷泽盖",pos:"左边锋",rating:81,club:"特拉布宗体育",starter:false},
+    {name:"阿舒尔",pos:"中前卫",rating:80,club:"开罗国民",starter:false},
+    {name:"库卡",pos:"后腰",rating:79,club:"阿赫利",starter:false},
+    {name:"阿德莱",pos:"中锋",rating:80,club:"开罗国民",starter:false}
+  ]
+},
+SUI: {
+  coach:"穆拉特·雅金",
+  formation:"3-5-2",
+  squad:[
+    {name:"索默",pos:"门将",rating:86,club:"国际米兰",starter:true},
+    {name:"阿坎吉",pos:"中后卫",rating:87,club:"曼城",starter:true},
+    {name:"埃尔维迪",pos:"中后卫",rating:83,club:"门兴格拉德巴赫",starter:true},
+    {name:"沙尔",pos:"中后卫",rating:84,club:"纽卡斯尔",starter:true},
+    {name:"恩多耶",pos:"右边翼卫",rating:83,club:"博洛尼亚",starter:true},
+    {name:"威德默",pos:"左边翼卫",rating:82,club:"美因茨",starter:true},
+    {name:"扎卡",pos:"中前卫",rating:87,club:"勒沃库森",starter:true},
+    {name:"弗罗伊勒",pos:"中前卫",rating:84,club:"博洛尼亚",starter:true},
+    {name:"扎卡里亚",pos:"中前卫",rating:83,club:"摩纳哥",starter:true},
+    {name:"恩博洛",pos:"中锋",rating:85,club:"摩纳哥",starter:true},
+    {name:"阿姆杜尼",pos:"中锋",rating:84,club:"本菲卡",starter:true},
+    {name:"谢罗",pos:"中前卫",rating:82,club:"都灵",starter:false},
+    {name:"奥卡福尔",pos:"左边锋",rating:83,club:"AC米兰",starter:false},
+    {name:"巴尔加斯",pos:"中锋",rating:82,club:"奥格斯堡",starter:false},
+    {name:"里德尔",pos:"右边卫",rating:80,club:"斯图加特",starter:false}
+  ]
+},
+AUT: {
+  coach:"拉尔夫·朗尼克",
+  formation:"4-2-3-1",
+  squad:[
+    {name:"彭茨",pos:"门将",rating:81,club:"布隆德比",starter:true},
+    {name:"波施",pos:"右后卫",rating:83,club:"博洛尼亚",starter:true},
+    {name:"林哈特",pos:"中后卫",rating:82,club:"弗赖堡",starter:true},
+    {name:"丹索",pos:"中后卫",rating:83,club:"朗斯",starter:true},
+    {name:"阿拉巴",pos:"左后卫",rating:86,club:"皇家马德里",starter:true},
+    {name:"塞瓦尔德",pos:"后腰",rating:84,club:"莱比锡",starter:true},
+    {name:"施拉格",pos:"后腰",rating:83,club:"莱比锡",starter:true},
+    {name:"萨比策",pos:"前腰",rating:86,club:"多特蒙德",starter:true},
+    {name:"鲍姆加特纳",pos:"右边锋",rating:85,club:"莱比锡",starter:true},
+    {name:"维默尔",pos:"左边锋",rating:83,club:"沃尔夫斯堡",starter:true},
+    {name:"阿瑙托维奇",pos:"中锋",rating:84,club:"国际米兰",starter:true},
+    {name:"格里利奇",pos:"中前卫",rating:82,club:"霍芬海姆",starter:false},
+    {name:"凯因茨",pos:"左边锋",rating:80,club:"科隆",starter:false},
+    {name:"格雷戈里奇",pos:"中锋",rating:82,club:"弗赖堡",starter:false},
+    {name:"卡拉伊季奇",pos:"中锋",rating:81,club:"狼队",starter:false}
+  ]
+},
+ECU: {
+  coach:"塞巴斯蒂安·贝卡切切",
+  formation:"4-4-2",
+  squad:[
+    {name:"多明格斯",pos:"门将",rating:80,club:"基多大学",starter:true},
+    {name:"普雷西亚多",pos:"右后卫",rating:81,club:"桑托斯拉古纳",starter:true},
+    {name:"威廉·帕乔",pos:"中后卫",rating:84,club:"巴黎圣日耳曼",starter:true},
+    {name:"因卡皮耶",pos:"中后卫",rating:84,club:"勒沃库森",starter:true},
+    {name:"埃斯图皮尼安",pos:"左后卫",rating:86,club:"布莱顿",starter:true},
+    {name:"凯塞多",pos:"中前卫",rating:89,club:"切尔西",starter:true},
+    {name:"格鲁索",pos:"中前卫",rating:81,club:"圣何塞地震",starter:true},
+    {name:"普拉塔",pos:"右边锋",rating:82,club:"皇家巴利亚多利德",starter:true},
+    {name:"门德斯",pos:"左边锋",rating:80,club:"厄瓜多尔基多",starter:true},
+    {name:"巴伦西亚",pos:"中锋",rating:84,club:"国际",starter:true},
+    {name:"萨米恩托",pos:"中锋",rating:82,club:"布莱顿",starter:true},
+    {name:"奥多涅斯",pos:"中后卫",rating:80,club:"布鲁日",starter:false},
+    {name:"法兰科",pos:"中前卫",rating:79,club:"厄瓜多尔巴塞罗那",starter:false},
+    {name:"拜尔",pos:"左边锋",rating:80,club:"布鲁日",starter:false},
+    {name:"罗德里格斯",pos:"中锋",rating:79,club:"桑托斯",starter:false}
+  ]
+},
+SWE: {
+  coach:"容·达尔·托马森",
+  formation:"4-4-2",
+  squad:[
+    {name:"奥尔森",pos:"门将",rating:82,club:"阿斯顿维拉",starter:true},
+    {name:"霍姆",pos:"右后卫",rating:80,club:"亚特兰大",starter:true},
+    {name:"林德洛夫",pos:"中后卫",rating:84,club:"曼联",starter:true},
+    {name:"希恩",pos:"中后卫",rating:81,club:"拉齐奥",starter:true},
+    {name:"古德蒙德松",pos:"左后卫",rating:80,club:"里尔",starter:true},
+    {name:"库卢塞夫斯基",pos:"右边锋",rating:87,club:"托特纳姆热刺",starter:true},
+    {name:"卡尤斯特",pos:"中前卫",rating:83,club:"伊普斯维奇",starter:true},
+    {name:"福斯贝里",pos:"中前卫",rating:83,club:"纽约红牛",starter:true},
+    {name:"埃兰加",pos:"左边锋",rating:84,club:"诺丁汉森林",starter:true},
+    {name:"伊萨克",pos:"中锋",rating:88,club:"纽卡斯尔",starter:true},
+    {name:"哲凯赖什",pos:"中锋",rating:85,club:"葡萄牙体育",starter:true},
+    {name:"斯特兰德贝里",pos:"中后卫",rating:80,club:"马尔默",starter:false},
+    {name:"尼尔松",pos:"中前卫",rating:80,club:"圣吉罗斯",starter:false},
+    {name:"夸伊森",pos:"中锋",rating:79,club:"吉达联合",starter:false},
+    {name:"维克尔",pos:"右边卫",rating:79,club:"马尔默",starter:false}
+  ]
+},
+TUR: {
+  coach:"文森佐·蒙特拉",
+  formation:"4-2-3-1",
+  squad:[
+    {name:"居诺克",pos:"门将",rating:83,club:"贝西克塔斯",starter:true},
+    {name:"切利克",pos:"右后卫",rating:83,club:"罗马",starter:true},
+    {name:"德米拉尔",pos:"中后卫",rating:84,club:"吉达国民",starter:true},
+    {name:"瑟因居",pos:"中后卫",rating:83,club:"费内巴切",starter:true},
+    {name:"卡迪奥卢",pos:"左后卫",rating:85,club:"布莱顿",starter:true},
+    {name:"恰尔汗奥卢",pos:"后腰",rating:88,club:"国际米兰",starter:true},
+    {name:"科克库",pos:"后腰",rating:84,club:"本菲卡",starter:true},
+    {name:"居莱尔",pos:"前腰",rating:89,club:"皇家马德里",starter:true},
+    {name:"阿克图尔科格鲁",pos:"左边锋",rating:84,club:"本菲卡",starter:true},
+    {name:"云代尔",pos:"右边锋",rating:84,club:"费内巴切",starter:true},
+    {name:"伊尔马兹",pos:"中锋",rating:82,club:"加拉塔萨雷",starter:true},
+    {name:"卡赫维奇",pos:"前腰",rating:81,club:"费内巴切",starter:false},
+    {name:"厄兹詹",pos:"中前卫",rating:80,club:"多特蒙德",starter:false},
+    {name:"托松",pos:"中锋",rating:80,club:"费内巴切",starter:false},
+    {name:"亚兹奇",pos:"右边锋",rating:80,club:"里尔",starter:false}
+  ]
+},
+IRN: {
+  coach:"阿米尔·加莱诺伊",
+  formation:"4-4-2",
+  squad:[
+    {name:"贝兰万德",pos:"门将",rating:83,club:"波斯波利斯",starter:true},
+    {name:"莫哈拉米",pos:"右后卫",rating:80,club:"萨格勒布迪纳摩",starter:true},
+    {name:"侯赛尼",pos:"中后卫",rating:80,club:"波斯波利斯",starter:true},
+    {name:"哈利扎德",pos:"中后卫",rating:79,club:"波斯波利斯",starter:true},
+    {name:"哈吉萨菲",pos:"左后卫",rating:80,club:"雅典AEK",starter:true},
+    {name:"贾汉巴赫什",pos:"右边锋",rating:82,club:"费耶诺德",starter:true},
+    {name:"伊扎图拉希",pos:"后腰",rating:81,club:"瓦埃勒",starter:true},
+    {name:"戈利扎德",pos:"中前卫",rating:80,club:"沙勒罗瓦",starter:true},
+    {name:"戈多斯",pos:"左边锋",rating:81,club:"布伦特福德",starter:true},
+    {name:"塔雷米",pos:"中锋",rating:88,club:"国际米兰",starter:true},
+    {name:"阿兹蒙",pos:"中锋",rating:86,club:"沙巴布阿赫利",starter:true},
+    {name:"莫赫比",pos:"右边锋",rating:80,club:"罗斯托夫",starter:false},
+    {name:"托拉比",pos:"左边锋",rating:79,club:"波斯波利斯",starter:false},
+    {name:"卡纳尼",pos:"中后卫",rating:78,club:"波斯波利斯",starter:false},
+    {name:"尼亚兹曼德",pos:"门将",rating:78,club:"塞帕汉",starter:false}
+  ]
+},
+GHA: {
+  coach:"奥托·阿多",
+  formation:"4-2-3-1",
+  squad:[
+    {name:"阿蒂-齐吉",pos:"门将",rating:80,club:"圣加仑",starter:true},
+    {name:"兰普泰",pos:"右后卫",rating:82,club:"布莱顿",starter:true},
+    {name:"萨利苏",pos:"中后卫",rating:83,club:"摩纳哥",starter:true},
+    {name:"阿马泰",pos:"中后卫",rating:80,club:"莱斯特城",starter:true},
+    {name:"门萨",pos:"左后卫",rating:79,club:"勒沃库森",starter:true},
+    {name:"托马斯",pos:"后腰",rating:86,club:"阿森纳",starter:true},
+    {name:"库杜斯",pos:"前腰",rating:87,club:"西汉姆联",starter:true},
+    {name:"塞门约",pos:"右边锋",rating:85,club:"伯恩茅斯",starter:true},
+    {name:"威廉姆斯",pos:"左边锋",rating:84,club:"毕尔巴鄂竞技",starter:true},
+    {name:"乔丹·阿尤",pos:"前腰",rating:81,club:"莱斯特城",starter:true},
+    {name:"因扎基",pos:"中锋",rating:82,club:"毕尔巴鄂竞技",starter:true},
+    {name:"苏莱曼纳",pos:"左边锋",rating:81,club:"南安普顿",starter:false},
+    {name:"巴巴",pos:"后腰",rating:80,club:"雷丁",starter:false},
+    {name:"奥波库",pos:"中后卫",rating:79,club:"亚眠",starter:false},
+    {name:"布卡里",pos:"右边锋",rating:80,club:"贝尔格莱德红星",starter:false}
+  ]
+},
+ALG: {
+  coach:"弗拉基米尔·佩特科维奇",
+  formation:"4-3-3",
+  squad:[
+    {name:"曼德雷亚",pos:"门将",rating:78,club:"卡昂",starter:true},
+    {name:"阿塔尔",pos:"右后卫",rating:80,club:"尼斯",starter:true},
+    {name:"曼迪",pos:"中后卫",rating:81,club:"里尔",starter:true},
+    {name:"本塞拜尼",pos:"中后卫",rating:82,club:"多特蒙德",starter:true},
+    {name:"艾特·努里",pos:"左后卫",rating:85,club:"狼队",starter:true},
+    {name:"本纳赛尔",pos:"后腰",rating:85,club:"马赛",starter:true},
+    {name:"费古利",pos:"中前卫",rating:80,club:"卡拉古拉克",starter:true},
+    {name:"泽鲁基",pos:"中前卫",rating:81,club:"费耶诺德",starter:true},
+    {name:"马赫雷斯",pos:"右边锋",rating:88,club:"吉达国民",starter:true},
+    {name:"古伊里",pos:"左边锋",rating:84,club:"马赛",starter:true},
+    {name:"阿穆拉",pos:"中锋",rating:83,club:"圣吉罗斯",starter:true},
+    {name:"本拉赫马",pos:"左边锋",rating:82,club:"里昂",starter:false},
+    {name:"布内贾",pos:"中锋",rating:81,club:"卡塔尔体育",starter:false},
+    {name:"贝拉伊利",pos:"右边锋",rating:81,club:"阿尔及尔",starter:false},
+    {name:"托乌巴",pos:"中后卫",rating:79,club:"特拉布宗体育",starter:false}
+  ]
+},
+CIV: {
+  coach:"埃默斯·费",
+  formation:"4-3-3",
+  squad:[
+    {name:"福法纳(Y)",pos:"门将",rating:80,club:"昂热",starter:true},
+    {name:"辛戈",pos:"右后卫",rating:84,club:"摩纳哥",starter:true},
+    {name:"迪奥曼德",pos:"中后卫",rating:84,club:"葡萄牙体育",starter:true},
+    {name:"科苏努",pos:"中后卫",rating:83,club:"勒沃库森",starter:true},
+    {name:"科南",pos:"左后卫",rating:81,club:"阿尔费哈",starter:true},
+    {name:"凯西",pos:"中前卫",rating:86,club:"吉达国民",starter:true},
+    {name:"塞里",pos:"中前卫",rating:81,club:"赫尔城",starter:true},
+    {name:"福法纳",pos:"中前卫",rating:85,club:"朗斯",starter:true},
+    {name:"阿丁格拉",pos:"右边锋",rating:83,club:"布莱顿",starter:true},
+    {name:"阿莱",pos:"中锋",rating:84,club:"乌德勒支",starter:true},
+    {name:"佩佩",pos:"左边锋",rating:82,club:"比利亚雷亚尔",starter:true},
+    {name:"桑加雷",pos:"后腰",rating:82,club:"诺丁汉森林",starter:false},
+    {name:"科纳特(K)",pos:"左边锋",rating:80,club:"萨尔茨堡红牛",starter:false},
+    {name:"巴姆巴",pos:"右边锋",rating:81,club:"洛里昂",starter:false},
+    {name:"博利",pos:"中后卫",rating:80,club:"诺丁汉森林",starter:false}
+  ]
+},
+SCO: {
+  coach:"史蒂夫·克拉克",
+  formation:"3-4-3",
+  squad:[
+    {name:"冈恩",pos:"门将",rating:80,club:"诺维奇",starter:true},
+    {name:"蒂尔尼",pos:"中后卫",rating:84,club:"皇家社会",starter:true},
+    {name:"亨德利",pos:"中后卫",rating:79,club:"达曼协作",starter:true},
+    {name:"麦肯纳",pos:"中后卫",rating:81,club:"拉斯帕尔马斯",starter:true},
+    {name:"罗伯逊",pos:"左翼卫",rating:86,club:"利物浦",starter:true},
+    {name:"克里斯蒂",pos:"右翼卫",rating:82,club:"伯恩茅斯",starter:true},
+    {name:"麦金",pos:"中前卫",rating:85,club:"阿斯顿维拉",starter:true},
+    {name:"麦克托米奈",pos:"中前卫",rating:87,club:"那不勒斯",starter:true},
+    {name:"戴克斯",pos:"中锋",rating:81,club:"女王公园巡游者",starter:true},
+    {name:"亚当斯",pos:"中锋",rating:82,club:"都灵",starter:true},
+    {name:"麦金恩",pos:"左边锋",rating:80,club:"阿伯丁",starter:true},
+    {name:"吉尔摩",pos:"中前卫",rating:82,club:"那不勒斯",starter:false},
+    {name:"弗雷泽",pos:"左边锋",rating:80,club:"南安普顿",starter:false},
+    {name:"苏塔尔",pos:"中后卫",rating:79,club:"格拉斯哥流浪者",starter:false},
+    {name:"尚克兰",pos:"中锋",rating:80,club:"哈茨",starter:false}
+  ]
+},
+TUN: {
+  coach:"贾莱尔·卡德里",
+  formation:"4-3-3",
+  squad:[
+    {name:"达门",pos:"门将",rating:79,club:"哈森姆",starter:true},
+    {name:"德拉格尔",pos:"右后卫",rating:80,club:"诺丁汉森林",starter:true},
+    {name:"塔勒比",pos:"中后卫",rating:80,club:"洛里昂",starter:true},
+    {name:"梅里亚赫",pos:"中后卫",rating:79,club:"突尼斯希望",starter:true},
+    {name:"阿卜迪",pos:"左后卫",rating:80,club:"尼斯",starter:true},
+    {name:"斯希里",pos:"后腰",rating:83,club:"法兰克福",starter:true},
+    {name:"梅布里",pos:"中前卫",rating:85,club:"曼联",starter:true},
+    {name:"莱杜尼",pos:"中前卫",rating:81,club:"柏林联合",starter:true},
+    {name:"哈兹里",pos:"左边锋",rating:83,club:"蒙彼利埃",starter:true},
+    {name:"拉菲亚",pos:"右边锋",rating:81,club:"莱切",starter:true},
+    {name:"杰巴利",pos:"中锋",rating:81,club:"甘冈",starter:true},
+    {name:"萨西",pos:"中前卫",rating:79,club:"杜海勒",starter:false},
+    {name:"姆萨奇",pos:"右边锋",rating:80,club:"突尼斯希望",starter:false},
+    {name:"谢里夫",pos:"中锋",rating:80,club:"突尼斯希望",starter:false},
+    {name:"贾齐里",pos:"左边锋",rating:78,club:"扎马莱克",starter:false}
+  ]
+},
+AUS: {
+  coach:"托尼·波波维奇",
+  formation:"4-2-3-1",
+  squad:[
+    {name:"马修·瑞安",pos:"门将",rating:82,club:"罗马",starter:true},
+    {name:"卡鲁奇",pos:"右后卫",rating:79,club:"恩波利",starter:true},
+    {name:"苏塔",pos:"中后卫",rating:84,club:"谢菲尔德联",starter:true},
+    {name:"伯吉斯",pos:"中后卫",rating:79,club:"伊普斯维奇",starter:true},
+    {name:"贝希奇",pos:"左后卫",rating:80,club:"墨尔本城",starter:true},
+    {name:"欧文",pos:"后腰",rating:81,club:"圣保利",starter:true},
+    {name:"赫鲁斯蒂奇",pos:"后腰",rating:80,club:"维罗纳",starter:true},
+    {name:"麦格里",pos:"前腰",rating:84,club:"米德尔斯堡",starter:true},
+    {name:"博伊尔",pos:"右边锋",rating:82,club:"希伯尼安",starter:true},
+    {name:"古德温",pos:"左边锋",rating:83,club:"利雅得胜利",starter:true},
+    {name:"杜克",pos:"中锋",rating:82,club:"町田泽维亚",starter:true},
+    {name:"基努·巴克斯",pos:"中前卫",rating:81,club:"曼斯菲尔德",starter:false},
+    {name:"伊兰昆达",pos:"右边锋",rating:81,club:"拜仁慕尼黑",starter:false},
+    {name:"博斯",pos:"左后卫",rating:80,club:"韦斯特洛",starter:false},
+    {name:"弗拉米",pos:"中锋",rating:79,club:"阿德莱德联",starter:false}
+  ]
+},
+PAR: {
+  coach:"吉列尔莫·巴罗斯·谢洛托",
+  formation:"4-4-2",
+  squad:[
+    {name:"莫里尼戈",pos:"门将",rating:79,club:"亚松森自由",starter:true},
+    {name:"埃斯科瓦尔",pos:"右后卫",rating:78,club:"蓝十字",starter:true},
+    {name:"戈麦斯",pos:"中后卫",rating:81,club:"帕尔梅拉斯",starter:true},
+    {name:"巴布埃纳",pos:"中后卫",rating:80,club:"莫斯科迪纳摩",starter:true},
+    {name:"阿隆索",pos:"左后卫",rating:79,club:"亚特兰大联",starter:true},
+    {name:"阿尔米隆",pos:"右边锋",rating:85,club:"纽卡斯尔",starter:true},
+    {name:"库巴斯",pos:"中前卫",rating:80,club:"波特诺山丘",starter:true},
+    {name:"桑切斯",pos:"中前卫",rating:79,club:"美洲",starter:true},
+    {name:"索萨",pos:"左边锋",rating:81,club:"诺丁汉森林",starter:true},
+    {name:"恩西索",pos:"中锋",rating:85,club:"布莱顿",starter:true},
+    {name:"阿巴罗斯",pos:"中锋",rating:79,club:"阿根廷青年人",starter:true},
+    {name:"奥赫达",pos:"右边锋",rating:79,club:"华盛顿联",starter:false},
+    {name:"比利亚桑蒂",pos:"后腰",rating:78,club:"格雷米奥",starter:false},
+    {name:"罗梅罗",pos:"前锋",rating:78,club:"纽约城",starter:false},
+    {name:"巴尔布埃纳",pos:"中后卫",rating:78,club:"基多大学",starter:false}
+  ]
+},
+CZE: {
+  coach:"伊万·哈谢克",
+  formation:"3-5-2",
+  squad:[
+    {name:"科瓦尔",pos:"门将",rating:83,club:"勒沃库森",starter:true},
+    {name:"霍莱什",pos:"中后卫",rating:81,club:"布拉格斯拉维亚",starter:true},
+    {name:"克雷伊奇",pos:"中后卫",rating:82,club:"赫罗纳",starter:true},
+    {name:"维蒂克",pos:"中后卫",rating:81,club:"布拉格斯巴达",starter:true},
+    {name:"曹法尔",pos:"右翼卫",rating:84,club:"西汉姆联",starter:true},
+    {name:"尤拉塞克",pos:"左翼卫",rating:80,club:"本菲卡",starter:true},
+    {name:"绍切克",pos:"中前卫",rating:86,club:"西汉姆联",starter:true},
+    {name:"萨迪莱克",pos:"中前卫",rating:82,club:"特温特",starter:true},
+    {name:"切尔尼",pos:"中前卫",rating:82,club:"沃尔夫斯堡",starter:true},
+    {name:"希克",pos:"中锋",rating:85,club:"勒沃库森",starter:true},
+    {name:"赫洛泽克",pos:"中锋",rating:84,club:"勒沃库森",starter:true},
+    {name:"普罗沃德",pos:"中前卫",rating:80,club:"布拉格斯拉维亚",starter:false},
+    {name:"库赫塔",pos:"中锋",rating:81,club:"中日德兰",starter:false},
+    {name:"克拉尔",pos:"中后卫",rating:80,club:"柏林联合",starter:false},
+    {name:"林格尔",pos:"前锋",rating:80,club:"费耶诺德",starter:false}
+  ]
+},
+KSA: {
+  coach:"罗伯托·迪马特奥",
+  formation:"4-2-3-1",
+  squad:[
+    {name:"奥韦斯",pos:"门将",rating:80,club:"利雅得新月",starter:true},
+    {name:"加奈姆",pos:"右后卫",rating:79,club:"利雅得胜利",starter:true},
+    {name:"布拉伊希",pos:"中后卫",rating:80,club:"利雅得新月",starter:true},
+    {name:"阿里",pos:"中后卫",rating:78,club:"利雅得胜利",starter:true},
+    {name:"沙赫拉尼",pos:"左后卫",rating:80,club:"利雅得新月",starter:true},
+    {name:"卡努",pos:"后腰",rating:81,club:"利雅得新月",starter:true},
+    {name:"穆瓦拉德",pos:"后腰",rating:79,club:"利雅得青年",starter:true},
+    {name:"达瓦萨里",pos:"左边锋",rating:85,club:"利雅得新月",starter:true},
+    {name:"谢赫里",pos:"前腰",rating:80,club:"利雅得新月",starter:true},
+    {name:"加里布",pos:"右边锋",rating:80,club:"利雅得胜利",starter:true},
+    {name:"布赖坎",pos:"中锋",rating:82,club:"吉达国民",starter:true},
+    {name:"哈桑",pos:"中前卫",rating:79,club:"利雅得胜利",starter:false},
+    {name:"阿尔比希",pos:"左边锋",rating:78,club:"利雅得新月",starter:false},
+    {name:"哈米德",pos:"中锋",rating:78,club:"吉达联合",starter:false},
+    {name:"坦巴克蒂",pos:"中后卫",rating:78,club:"利雅得新月",starter:false}
+  ]
+},
+QAT: {
+  coach:"费利克斯·桑切斯",
+  formation:"4-3-3",
+  squad:[
+    {name:"巴沙姆",pos:"门将",rating:79,club:"杜海勒",starter:true},
+    {name:"佩德罗·米格尔",pos:"右后卫",rating:79,club:"萨德",starter:true},
+    {name:"胡基",pos:"中后卫",rating:79,club:"杜海勒",starter:true},
+    {name:"萨勒曼",pos:"中后卫",rating:78,club:"杜海勒",starter:true},
+    {name:"霍曼",pos:"左后卫",rating:79,club:"萨德",starter:true},
+    {name:"海多斯",pos:"中前卫",rating:81,club:"萨德",starter:true},
+    {name:"法蒂",pos:"中前卫",rating:79,club:"多哈阿拉伯人",starter:true},
+    {name:"加贝尔",pos:"中前卫",rating:78,club:"多哈加拉法",starter:true},
+    {name:"阿菲夫",pos:"左边锋",rating:84,club:"萨德",starter:true},
+    {name:"阿里",pos:"右边锋",rating:83,club:"沃克拉",starter:true},
+    {name:"蒙塔里",pos:"中锋",rating:79,club:"杜海勒",starter:true},
+    {name:"布迪亚夫",pos:"中前卫",rating:78,club:"杜海勒",starter:false},
+    {name:"伊斯梅尔",pos:"中锋",rating:78,club:"杜海勒",starter:false},
+    {name:"拉维",pos:"中后卫",rating:78,club:"杜海勒",starter:false},
+    {name:"哈桑(H)",pos:"门将",rating:77,club:"萨德",starter:false}
+  ]
+},
+PAN: {
+  coach:"托马斯·克里斯蒂安森",
+  formation:"4-4-2",
+  squad:[
+    {name:"梅吉亚",pos:"门将",rating:76,club:"独立队",starter:true},
+    {name:"穆里略",pos:"右后卫",rating:78,club:"阿拉伯人",starter:true},
+    {name:"埃斯科瓦尔",pos:"中后卫",rating:77,club:"美洲",starter:true},
+    {name:"科尔多瓦",pos:"中后卫",rating:76,club:"莱万特",starter:true},
+    {name:"戴维斯",pos:"左后卫",rating:77,club:"斯洛瓦茨科",starter:true},
+    {name:"卡拉斯基利亚",pos:"中前卫",rating:80,club:"休斯顿迪纳摩",starter:true},
+    {name:"戈多伊",pos:"后腰",rating:79,club:"纳什维尔",starter:true},
+    {name:"巴塞纳斯",pos:"右边锋",rating:80,club:"科洛科洛",starter:true},
+    {name:"罗德里格斯",pos:"左边锋",rating:78,club:"华雷斯",starter:true},
+    {name:"法哈多",pos:"中锋",rating:79,club:"天主教大学",starter:true},
+    {name:"沃特曼",pos:"中锋",rating:78,club:"科金博联合",starter:true},
+    {name:"马丁内斯",pos:"中前卫",rating:77,club:"独立队",starter:false},
+    {name:"布莱克曼",pos:"中锋",rating:77,club:"天主教大学",starter:false},
+    {name:"米勒",pos:"中后卫",rating:75,club:"波特兰伐木者",starter:false},
+    {name:"格雷罗",pos:"右边卫",rating:75,club:"圣米格利托",starter:false}
+  ]
+},
+RSA: {
+  coach:"休戈·布罗斯",
+  formation:"4-2-3-1",
+  squad:[
+    {name:"威廉姆斯",pos:"门将",rating:81,club:"马梅洛迪日落",starter:true},
+    {name:"穆多",pos:"右后卫",rating:78,club:"马梅洛迪日落",starter:true},
+    {name:"穆法",pos:"中后卫",rating:79,club:"奥兰多海盗",starter:true},
+    {name:"希巴",pos:"中后卫",rating:78,club:"马梅洛迪日落",starter:true},
+    {name:"莫迪巴",pos:"左后卫",rating:77,club:"马梅洛迪日落",starter:true},
+    {name:"莫克纳",pos:"后腰",rating:80,club:"马梅洛迪日落",starter:true},
+    {name:"兹瓦内",pos:"中前卫",rating:81,club:"马梅洛迪日落",starter:true},
+    {name:"马扬贝拉",pos:"右边锋",rating:79,club:"马梅洛迪日落",starter:true},
+    {name:"塔乌",pos:"前腰",rating:84,club:"开罗国民",starter:true},
+    {name:"莱比索",pos:"左边锋",rating:79,club:"奥兰多海盗",starter:true},
+    {name:"福斯特",pos:"中锋",rating:80,club:"伯恩利",starter:true},
+    {name:"姆瓦莱",pos:"后腰",rating:78,club:"马梅洛迪日落",starter:false},
+    {name:"马库戈帕",pos:"中锋",rating:78,club:"奥兰多海盗",starter:false},
+    {name:"巴莱",pos:"右边锋",rating:78,club:"马梅洛迪日落",starter:false},
+    {name:"哈萨尼",pos:"中后卫",rating:77,club:"奥兰多海盗",starter:false}
+  ]
+},
+NZL: {
+  coach:"丹尼·海伊",
+  formation:"4-4-2",
+  squad:[
+    {name:"塞尔",pos:"门将",rating:78,club:"奥克兰FC",starter:true},
+    {name:"佩恩",pos:"右后卫",rating:77,club:"惠灵顿凤凰",starter:true},
+    {name:"史密斯",pos:"中后卫",rating:78,club:"明尼苏达联",starter:true},
+    {name:"卡卡切",pos:"中后卫",rating:79,club:"恩波利",starter:true},
+    {name:"凯茨",pos:"左后卫",rating:77,club:"圣保利",starter:true},
+    {name:"辛格",pos:"右边锋",rating:80,club:"汉莎罗斯托克",starter:true},
+    {name:"贾斯特",pos:"中前卫",rating:78,club:"圣保利",starter:true},
+    {name:"斯塔梅尼奇",pos:"中前卫",rating:79,club:"奥林匹亚科斯",starter:true},
+    {name:"加贝特",pos:"左边锋",rating:78,club:"布伦特福德",starter:true},
+    {name:"伍德",pos:"中锋",rating:85,club:"诺丁汉森林",starter:true},
+    {name:"麦考瓦特",pos:"中锋",rating:78,club:"中央海岸水手",starter:true},
+    {name:"奥尔德",pos:"右边锋",rating:77,club:"圣米伦",starter:false},
+    {name:"贝尔",pos:"后腰",rating:79,club:"维京",starter:false},
+    {name:"图伊洛马",pos:"中后卫",rating:77,club:"马赛",starter:false},
+    {name:"瓦恩",pos:"中锋",rating:76,club:"惠灵顿凤凰",starter:false}
+  ]
+},
+BIH: {
+  coach:"塞尔盖·巴尔巴雷兹",
+  formation:"4-2-3-1",
+  squad:[
+    {name:"谢希奇",pos:"门将",rating:80,club:"科尼亚体育",starter:true},
+    {name:"德迪奇",pos:"右后卫",rating:80,club:"萨尔茨堡红牛",starter:true},
+    {name:"哈兹卡杜尼奇",pos:"中后卫",rating:79,club:"马略卡",starter:true},
+    {name:"科拉希纳茨",pos:"中后卫",rating:81,club:"亚特兰大",starter:true},
+    {name:"加齐贝戈维奇",pos:"左后卫",rating:78,club:"格拉茨风暴",starter:true},
+    {name:"皮亚尼奇",pos:"后腰",rating:83,club:"沙迦",starter:true},
+    {name:"克鲁尼奇",pos:"后腰",rating:81,club:"费内巴切",starter:true},
+    {name:"戈亚克",pos:"前腰",rating:80,club:"萨格勒布迪纳摩",starter:true},
+    {name:"哈穆利奇",pos:"右边锋",rating:79,club:"维特斯",starter:true},
+    {name:"德米罗维奇",pos:"左边锋",rating:83,club:"斯图加特",starter:true},
+    {name:"哲科",pos:"中锋",rating:85,club:"费内巴切",starter:true},
+    {name:"塔西奇",pos:"中前卫",rating:79,club:"科尼亚体育",starter:false},
+    {name:"普雷维亚克",pos:"中锋",rating:78,club:"柏林赫塔",starter:false},
+    {name:"哈吉亚赫梅托维奇",pos:"后腰",rating:78,club:"贝西克塔斯",starter:false},
+    {name:"比恰克契奇",pos:"中后卫",rating:78,club:"埃瓦尔",starter:false}
+  ]
+},
+HAI: {
+  coach:"塞巴斯蒂安·米格奈",
+  formation:"4-4-2",
+  squad:[
+    {name:"普拉西德",pos:"门将",rating:76,club:"哈勒姆",starter:true},
+    {name:"阿尔塞斯",pos:"右后卫",rating:77,club:"普拉滕斯",starter:true},
+    {name:"克里斯蒂安",pos:"中后卫",rating:76,club:"梅斯",starter:true},
+    {name:"拉方斯",pos:"中后卫",rating:75,club:"标准列日",starter:true},
+    {name:"热罗姆",pos:"左后卫",rating:76,club:"赫尔城",starter:true},
+    {name:"安托万",pos:"右边锋",rating:79,club:"特拉布宗体育",starter:true},
+    {name:"让·雅克",pos:"中前卫",rating:77,club:"梅斯",starter:true},
+    {name:"皮埃罗",pos:"中前卫",rating:78,club:"海法马卡比",starter:true},
+    {name:"埃蒂安",pos:"左边锋",rating:78,club:"亚特兰大联",starter:true},
+    {name:"纳松",pos:"中锋",rating:80,club:"喀山红宝石",starter:true},
+    {name:"皮埃罗(FD)",pos:"中锋",rating:79,club:"海法马卡比",starter:true},
+    {name:"让-巴蒂斯特",pos:"后腰",rating:76,club:"海法马卡比",starter:false},
+    {name:"路易",pos:"右边锋",rating:77,club:"梅斯",starter:false},
+    {name:"威尔逊",pos:"中后卫",rating:74,club:"普拉滕斯",starter:false},
+    {name:"里佐",pos:"中锋",rating:75,club:"海法马卡比",starter:false}
+  ]
+},
+COD: {
+  coach:"塞巴斯蒂安·德萨布雷",
+  formation:"4-3-3",
+  squad:[
+    {name:"基安萨",pos:"门将",rating:78,club:"马赛",starter:true},
+    {name:"卡延巴",pos:"右后卫",rating:77,club:"沃特福德",starter:true},
+    {name:"姆本巴",pos:"中后卫",rating:80,club:"马赛",starter:true},
+    {name:"巴蒂斯顿",pos:"中后卫",rating:78,club:"圣埃蒂安",starter:true},
+    {name:"马苏亚库",pos:"左后卫",rating:79,club:"贝西克塔斯",starter:true},
+    {name:"穆图萨米",pos:"后腰",rating:79,club:"南特",starter:true},
+    {name:"姆博卡尼",pos:"中前卫",rating:80,club:"沃特福德",starter:true},
+    {name:"邦贡达",pos:"中前卫",rating:79,club:"莫斯科斯巴达克",starter:true},
+    {name:"维萨",pos:"右边锋",rating:82,club:"布伦特福德",starter:true},
+    {name:"巴坎布",pos:"左边锋",rating:83,club:"皇家贝蒂斯",starter:true},
+    {name:"马扬加",pos:"中锋",rating:79,club:"费内巴切",starter:true},
+    {name:"卡延巴(C)",pos:"右边锋",rating:78,club:"沃特福德",starter:false},
+    {name:"阿松巴隆加",pos:"中锋",rating:78,club:"米德尔斯堡",starter:false},
+    {name:"基库拉",pos:"中前卫",rating:78,club:"梅斯",starter:false},
+    {name:"库鲁巴利",pos:"中后卫",rating:77,club:"马赛",starter:false}
+  ]
+},
+UZB: {
+  coach:"斯雷奇科·卡塔涅茨",
+  formation:"4-2-3-1",
+  squad:[
+    {name:"尤苏波夫",pos:"门将",rating:78,club:"波斯波利斯",starter:true},
+    {name:"阿里若诺夫",pos:"右后卫",rating:78,club:"棉农",starter:true},
+    {name:"胡桑诺夫",pos:"中后卫",rating:85,club:"朗斯",starter:true},
+    {name:"阿卜杜拉赫马托夫",pos:"中后卫",rating:78,club:"棉农",starter:true},
+    {name:"萨伊菲耶夫",pos:"左后卫",rating:78,club:"棉农",starter:true},
+    {name:"哈姆罗贝科夫",pos:"后腰",rating:79,club:"棉农",starter:true},
+    {name:"舒库罗夫",pos:"后腰",rating:80,club:"阿联酋卡尔巴",starter:true},
+    {name:"马沙里波夫",pos:"左边锋",rating:81,club:"德黑兰独立",starter:true},
+    {name:"乌鲁诺夫",pos:"前腰",rating:80,club:"波斯波利斯",starter:true},
+    {name:"法伊祖拉耶夫",pos:"右边锋",rating:82,club:"莫斯科中央陆军",starter:true},
+    {name:"绍穆罗多夫",pos:"中锋",rating:83,club:"罗马",starter:true},
+    {name:"图尔贡巴耶夫",pos:"左边锋",rating:79,club:"棉农",starter:false},
+    {name:"谢尔盖耶夫",pos:"中锋",rating:78,club:"巴吞联",starter:false},
+    {name:"纳斯鲁拉耶夫",pos:"中后卫",rating:77,club:"棉农",starter:false},
+    {name:"埃尔基诺夫",pos:"中前卫",rating:77,club:"莫斯科鱼雷",starter:false}
+  ]
+},
+CPV: {
+  coach:"布比斯塔",
+  formation:"4-3-3",
+  squad:[
+    {name:"沃津哈",pos:"门将",rating:76,club:"莫雷伦斯",starter:true},
+    {name:"洛佩斯",pos:"右后卫",rating:77,club:"阿伯丁",starter:true},
+    {name:"费尔南德斯",pos:"中后卫",rating:76,club:"普埃布拉",starter:true},
+    {name:"罗德里格斯",pos:"中后卫",rating:77,club:"奥林匹亚科斯",starter:true},
+    {name:"弗塔多",pos:"左后卫",rating:77,club:"基辅迪纳摩",starter:true},
+    {name:"蒙泰罗",pos:"中前卫",rating:78,club:"利兹联",starter:true},
+    {name:"安德拉德",pos:"中前卫",rating:78,club:"卡拉巴赫",starter:true},
+    {name:"瓦雷拉",pos:"中前卫",rating:77,club:"波尔蒂芒人",starter:true},
+    {name:"门德斯",pos:"右边锋",rating:80,club:"阿尔瓦赫达",starter:true},
+    {name:"塔瓦雷斯",pos:"左边锋",rating:79,club:"鹿特丹斯巴达",starter:true},
+    {name:"贝贝",pos:"中锋",rating:80,club:"巴列卡诺",starter:true},
+    {name:"罗查",pos:"右边锋",rating:77,club:"阿罗卡",starter:false},
+    {name:"莫雷拉",pos:"中锋",rating:77,club:"哥伦布机员",starter:false},
+    {name:"多斯桑托斯",pos:"中后卫",rating:75,club:"阿罗卡",starter:false},
+    {name:"弗莱雷",pos:"门将",rating:75,club:"莫雷伦斯",starter:false}
+  ]
+},
+CUW: {
+  coach:"迪克·阿德沃卡特",
+  formation:"4-3-3",
+  squad:[
+    {name:"鲁姆",pos:"门将",rating:76,club:"哥伦布机员",starter:true},
+    {name:"马丁纳",pos:"右后卫",rating:78,club:"布雷达",starter:true},
+    {name:"弗洛拉努斯",pos:"中后卫",rating:77,club:"阿尔梅勒城",starter:true},
+    {name:"范埃维克",pos:"中后卫",rating:79,club:"考文垂",starter:true},
+    {name:"弗洛尔",pos:"左后卫",rating:77,club:"阿尔梅勒城",starter:true},
+    {name:"巴库纳",pos:"后腰",rating:81,club:"沃特福德",starter:true},
+    {name:"阿尼塔",pos:"中前卫",rating:78,club:"瓦尔维克",starter:true},
+    {name:"莱安德罗·巴库纳",pos:"中前卫",rating:78,club:"格罗宁根",starter:true},
+    {name:"简加",pos:"右边锋",rating:79,club:"卢甘斯克索尔亚",starter:true},
+    {name:"安东尼",pos:"左边锋",rating:78,club:"鹿特丹斯巴达",starter:true},
+    {name:"范杜伊宁",pos:"中锋",rating:77,club:"阿尔梅勒城",starter:true},
+    {name:"库瓦斯",pos:"右边锋",rating:77,club:"阿尔梅勒城",starter:false},
+    {name:"塞维里纳",pos:"中锋",rating:76,club:"马梅洛迪日落",starter:false},
+    {name:"戈雷",pos:"中后卫",rating:76,club:"阿尔梅勒城",starter:false},
+    {name:"德赫雷乌",pos:"门将",rating:75,club:"阿尔梅勒城",starter:false}
+  ]
+},
+JOR: {
+  coach:"侯赛因·阿穆塔",
+  formation:"4-4-2",
+  squad:[
+    {name:"莱拉",pos:"门将",rating:77,club:"安曼团结",starter:true},
+    {name:"哈达德",pos:"右后卫",rating:77,club:"安曼团结",starter:true},
+    {name:"阿拉伯",pos:"中后卫",rating:78,club:"安曼团结",starter:true},
+    {name:"纳斯尔",pos:"中后卫",rating:77,club:"安曼团结",starter:true},
+    {name:"阿贾林",pos:"左后卫",rating:76,club:"安曼团结",starter:true},
+    {name:"塔马里",pos:"右边锋",rating:83,club:"蒙彼利埃",starter:true},
+    {name:"拉瓦什德",pos:"中前卫",rating:79,club:"费萨里",starter:true},
+    {name:"阿耶德",pos:"中前卫",rating:78,club:"费萨里",starter:true},
+    {name:"玛尔迪",pos:"左边锋",rating:79,club:"安曼团结",starter:true},
+    {name:"纳伊马特",pos:"中锋",rating:80,club:"安曼团结",starter:true},
+    {name:"奥尔万",pos:"中锋",rating:79,club:"安曼团结",starter:true},
+    {name:"萨德赫",pos:"后腰",rating:77,club:"安曼团结",starter:false},
+    {name:"兹拉伊克",pos:"左边锋",rating:78,club:"安曼团结",starter:false},
+    {name:"巴哈特",pos:"中后卫",rating:77,club:"安曼团结",starter:false},
+    {name:"拉希德",pos:"中锋",rating:76,club:"安曼团结",starter:false}
+  ]
+},
+IRQ: {
+  coach:"赫苏斯·卡萨斯",
+  formation:"4-2-3-1",
+  squad:[
+    {name:"哈桑",pos:"门将",rating:76,club:"巴格达空军",starter:true},
+    {name:"侯赛因",pos:"右后卫",rating:77,club:"巴格达空军",starter:true},
+    {name:"纳吉姆",pos:"中后卫",rating:78,club:"巴格达空军",starter:true},
+    {name:"纳蒂克",pos:"中后卫",rating:77,club:"巴格达空军",starter:true},
+    {name:"阿德南",pos:"左后卫",rating:77,club:"巴格达空军",starter:true},
+    {name:"拉希德",pos:"后腰",rating:78,club:"巴格达空军",starter:true},
+    {name:"阿姆贾德",pos:"后腰",rating:77,club:"巴格达空军",starter:true},
+    {name:"贾西姆",pos:"右边锋",rating:81,club:"科莫",starter:true},
+    {name:"拉桑",pos:"前腰",rating:79,club:"巴格达警察",starter:true},
+    {name:"巴耶什",pos:"左边锋",rating:80,club:"巴格达警察",starter:true},
+    {name:"侯赛因(A)",pos:"中锋",rating:80,club:"巴格达警察",starter:true},
+    {name:"塔赫辛",pos:"中前卫",rating:77,club:"巴格达警察",starter:false},
+    {name:"阿里",pos:"中锋",rating:77,club:"巴格达警察",starter:false},
+    {name:"伊萨",pos:"中后卫",rating:76,club:"巴格达警察",starter:false},
+    {name:"萨利姆",pos:"右边卫",rating:76,club:"巴格达警察",starter:false}
+  ]
+}
+};
+
+// ============ FIFA OFFICIAL RANKINGS (June 2026) ============
+const FIFA_RANKINGS = {
+  ARG:1, ESP:2, FRA:3, ENG:4, POR:5, BRA:6, GER:7, NED:8, NOR:9,
+  BEL:10, COL:11, JPN:12, MAR:13, USA:14, URU:15, MEX:16, CRO:17,
+  SUI:18, TUR:19, ECU:20, SEN:21, SWE:22, CAN:23, AUT:24, PAR:25,
+  SCO:26, CIV:27, EGY:28, CZE:29, BIH:30, GHA:31, ALG:32, KOR:33,
+  TUN:34, AUS:35, IRN:36, COD:37, RSA:38, KSA:39, PAN:40, IRQ:41,
+  UZB:42, QAT:43, CPV:44, NZL:45, JOR:46, HAI:47, CUW:48
+};
+
+// ============ CHAMPIONSHIP ODDS (implied by market, June 2026) ============
+const ODDS = {
+  ESP:5.50, FRA:6.0, ENG:7.5, BRA:9.0, POR:9.0, ARG:10.0, GER:15.0,
+  NED:21.0, NOR:26.0, BEL:34.0, COL:34.0, JPN:51.0, MAR:51.0,
+  USA:67.0, URU:67.0, MEX:67.0, SUI:81.0, CRO:81.0, TUR:81.0,
+  ECU:101.0, SEN:126.0, SWE:126.0, CAN:126.0, AUT:151.0, PAR:151.0,
+  SCO:251.0, CIV:301.0, EGY:301.0, CZE:301.0, BIH:351.0,
+  GHA:401.0, ALG:401.0, KOR:401.0, TUN:501.0, AUS:501.0, IRN:501.0,
+  COD:751.0, RSA:1001.0, KSA:1001.0, PAN:1501.0, IRQ:1501.0,
+  UZB:1501.0, QAT:2001.0, CPV:2001.0, NZL:2501.0, JOR:2501.0,
+  HAI:2501.0, CUW:3501.0
+};
+
+// Convert odds to market-implied probability (with overround correction)
+function oddsToProb(odds) {
+  const raw = 1 / odds;
+  // Apply a mild overround correction (assume ~15% bookmaker margin distributed)
+  return raw * 0.85;
+}
+
+// ============ RECENT FORM & INJURY DATA ============
+// recentForm: { wins, draws, losses } from last 5-10 matches
+// qualiPerf: qualifying performance rating 1-100
+// injuries: injury severity 0=none, 1=minor, 2=moderate, 3=major
+const RECENT_DATA = {
+  ARG:{wins:8,draws:1,losses:1,qualiPerf:90,injuries:0,notes:"卫冕冠军，梅西最后一届，阵容齐整"},
+  ESP:{wins:7,draws:2,losses:1,qualiPerf:92,injuries:0,notes:"罗德里伤愈复出，年轻天才扎堆"},
+  FRA:{wins:6,draws:3,losses:1,qualiPerf:88,injuries:0,notes:"姆巴佩领衔，登贝莱状态火热"},
+  ENG:{wins:7,draws:2,losses:1,qualiPerf:87,injuries:0,notes:"凯恩+贝林厄姆双核，攻守平衡"},
+  POR:{wins:6,draws:2,losses:2,qualiPerf:84,injuries:0,notes:"C罗最后一届，B费组织核心"},
+  BRA:{wins:6,draws:3,losses:1,qualiPerf:86,injuries:0,notes:"维尼修斯+拉菲尼亚边路爆点"},
+  GER:{wins:6,draws:2,losses:2,qualiPerf:83,injuries:1,notes:"穆西亚拉中场核心，防线偶有漏洞"},
+  NED:{wins:6,draws:3,losses:1,qualiPerf:85,injuries:0,notes:"范戴克坐镇后防，加克波锋线主力"},
+  NOR:{wins:5,draws:2,losses:3,qualiPerf:78,injuries:0,notes:"哈兰德+厄德高双星驱动，经验不足"},
+  BEL:{wins:5,draws:3,losses:2,qualiPerf:80,injuries:0,notes:"德布劳内组织核心，黄金一代末班车"},
+  COL:{wins:5,draws:2,losses:3,qualiPerf:76,injuries:0,notes:"路易斯·迪亚斯状态火热，J罗组织"},
+  JPN:{wins:7,draws:2,losses:1,qualiPerf:82,injuries:0,notes:"三笘薰边路突破，团队纪律性极强"},
+  MAR:{wins:6,draws:2,losses:2,qualiPerf:81,injuries:0,notes:"阿什拉夫领衔，上届四强班底"},
+  USA:{wins:6,draws:4,losses:0,qualiPerf:79,injuries:0,notes:"东道主优势，普利西奇核心"},
+  URU:{wins:5,draws:3,losses:2,qualiPerf:77,injuries:0,notes:"巴尔韦德中场发动机，锋线换代中"},
+  MEX:{wins:5,draws:2,losses:3,qualiPerf:75,injuries:2,notes:"高原主场优势，阿尔瓦雷斯伤疑"},
+  CRO:{wins:5,draws:3,losses:2,qualiPerf:78,injuries:0,notes:"莫德里奇最后一舞，格瓦迪奥尔后防核心"},
+  SUI:{wins:4,draws:3,losses:3,qualiPerf:74,injuries:0,notes:"扎卡中场领袖，防守反击体系成熟"},
+  TUR:{wins:5,draws:2,losses:3,qualiPerf:73,injuries:0,notes:"居莱尔新星上升，恰尔汗奥卢组织"},
+  ECU:{wins:5,draws:4,losses:1,qualiPerf:76,injuries:0,notes:"凯塞多中场核心，高原主场"},
+  SEN:{wins:5,draws:2,losses:3,qualiPerf:75,injuries:0,notes:"马内锋线领袖，非洲杯冠军班底"},
+  SWE:{wins:4,draws:3,losses:3,qualiPerf:72,injuries:0,notes:"伊萨克+库卢双锋线"},
+  CAN:{wins:4,draws:3,losses:3,qualiPerf:71,injuries:0,notes:"阿方索·戴维斯领衔，东道主之一"},
+  AUT:{wins:4,draws:2,losses:4,qualiPerf:70,injuries:0,notes:"阿拉巴后防核心"},
+  PAR:{wins:3,draws:2,losses:5,qualiPerf:68,injuries:0,notes:"防守反击为主，恩西索新星"},
+  SCO:{wins:4,draws:3,losses:3,qualiPerf:69,injuries:0,notes:"麦克托米奈得分型中场"},
+  CIV:{wins:4,draws:2,losses:4,qualiPerf:67,injuries:0,notes:"迪奥曼德+凯西中场双核"},
+  EGY:{wins:4,draws:2,losses:4,qualiPerf:68,injuries:0,notes:"萨拉赫绝对核心，非洲杯亚军"},
+  CZE:{wins:5,draws:1,losses:4,qualiPerf:66,injuries:0,notes:"绍切克队长，希克锋线支点"},
+  BIH:{wins:3,draws:2,losses:5,qualiPerf:65,injuries:0,notes:"哲科老将坐镇，附加赛晋级"},
+  GHA:{wins:4,draws:2,losses:4,qualiPerf:66,injuries:0,notes:"库杜斯+托马斯中场驱动"},
+  ALG:{wins:3,draws:2,losses:5,qualiPerf:65,injuries:0,notes:"马赫雷斯边路核心"},
+  KOR:{wins:5,draws:2,losses:3,qualiPerf:74,injuries:0,notes:"孙兴慜领衔亚洲最强锋线，全员健康"},
+  TUN:{wins:3,draws:2,losses:5,qualiPerf:64,injuries:0,notes:"防守稳固，进攻手段有限"},
+  AUS:{wins:4,draws:2,losses:4,qualiPerf:67,injuries:0,notes:"身体对抗强，亚洲区常客"},
+  IRN:{wins:4,draws:2,losses:4,qualiPerf:66,injuries:0,notes:"塔雷米+阿兹蒙双锋"},
+  COD:{wins:3,draws:1,losses:6,qualiPerf:60,injuries:0,notes:"巴坎布锋线支柱，非洲附加赛晋级"},
+  RSA:{wins:3,draws:2,losses:5,qualiPerf:63,injuries:0,notes:"非洲主场优势，攻击力有限"},
+  KSA:{wins:3,draws:2,losses:5,qualiPerf:62,injuries:0,notes:"亚洲新贵，技术型打法"},
+  PAN:{wins:3,draws:2,losses:5,qualiPerf:62,injuries:0,notes:"中北美黑马"},
+  IRQ:{wins:2,draws:2,losses:6,qualiPerf:58,injuries:0,notes:"亚洲区附加赛晋级，大赛经验匮乏"},
+  UZB:{wins:3,draws:2,losses:5,qualiPerf:63,injuries:0,notes:"胡桑诺夫后防新星，首次入围"},
+  QAT:{wins:3,draws:1,losses:6,qualiPerf:61,injuries:0,notes:"上届东道主，亚洲杯冠军"},
+  CPV:{wins:3,draws:2,losses:5,qualiPerf:60,injuries:0,notes:"非洲新军，技术灵巧型"},
+  NZL:{wins:3,draws:2,losses:5,qualiPerf:60,injuries:0,notes:"大洋洲独苗，伍德锋线支柱"},
+  JOR:{wins:2,draws:2,losses:6,qualiPerf:57,injuries:0,notes:"塔马里领衔，首次入围世界杯"},
+  HAI:{wins:2,draws:1,losses:7,qualiPerf:55,injuries:0,notes:"中北美新面孔，防守薄弱"},
+  CUW:{wins:2,draws:1,losses:7,qualiPerf:54,injuries:0,notes:"首次参赛，大赛经验为零"}
+};
+
+// Head-to-head recent history (last 10 years for key matchups)
+const H2H = {
+  'MEX-RSA':{matches:3,winsA:2,draws:1,winsB:0,lastScore:'1-1'},
+  'KOR-CZE':{matches:3,winsA:1,draws:1,winsB:1,lastScore:'2-1'},
+  'BRA-MAR':{matches:2,winsA:2,draws:0,winsB:0,lastScore:'2-0'},
+  'FRA-SEN':{matches:2,winsA:1,draws:0,winsB:1,lastScore:'2-3'},
+  'ARG-ALG':{matches:2,winsA:2,draws:0,winsB:0,lastScore:'4-3'},
+  'ENG-CRO':{matches:4,winsA:1,draws:2,winsB:1,lastScore:'1-0'},
+  'ESP-URU':{matches:3,winsA:2,draws:0,winsB:1,lastScore:'2-1'},
+  'GER-ECU':{matches:2,winsA:2,draws:0,winsB:0,lastScore:'3-0'},
+  'NED-JPN':{matches:2,winsA:1,draws:0,winsB:1,lastScore:'2-2'},
+  'POR-COL':{matches:2,winsA:1,draws:1,winsB:0,lastScore:'4-3'},
+  'BEL-EGY':{matches:2,winsA:1,draws:0,winsB:1,lastScore:'3-0'},
+  'NOR-FRA':{matches:1,winsA:0,draws:0,winsB:1,lastScore:'1-2'},
+  'USA-PAR':{matches:2,winsA:1,draws:0,winsB:1,lastScore:'1-0'},
+  'CAN-BIH':{matches:0,winsA:0,draws:0,winsB:0,lastScore:'首次交锋'},
+  'GER-CIV':{matches:2,winsA:1,draws:1,winsB:0,lastScore:'2-2'},
+  'FRA-NOR':{matches:2,winsA:2,draws:0,winsB:0,lastScore:'2-0'},
+  'ARG-AUT':{matches:2,winsA:1,draws:1,winsB:0,lastScore:'2-1'},
+  'BRA-SCO':{matches:2,winsA:2,draws:0,winsB:0,lastScore:'4-1'},
+  'ESP-KSA':{matches:2,winsA:2,draws:0,winsB:0,lastScore:'5-0'},
+  'POR-UZB':{matches:0,winsA:0,draws:0,winsB:0,lastScore:'首次交锋'},
+  'MEX-KOR':{matches:3,winsA:2,draws:1,winsB:0,lastScore:'2-1'},
+  'USA-TUR':{matches:2,winsA:1,draws:0,winsB:1,lastScore:'1-0'},
+  'URU-ESP':{matches:3,winsA:1,draws:0,winsB:2,lastScore:'1-2'},
+  'BEL-IRN':{matches:2,winsA:1,draws:0,winsB:1,lastScore:'1-0'},
+  'ENG-GHA':{matches:2,winsA:1,draws:0,winsB:1,lastScore:'0-2'},
+  'CRO-GHA':{matches:2,winsA:1,draws:0,winsB:1,lastScore:'2-0'},
+  'NED-SWE':{matches:3,winsA:2,draws:1,winsB:0,lastScore:'2-0'},
+  'JPN-SWE':{matches:2,winsA:1,draws:1,winsB:0,lastScore:'1-0'},
+  'FRA-IRQ':{matches:1,winsA:1,draws:0,winsB:0,lastScore:'3-0'},
+  'SEN-IRQ':{matches:0,winsA:0,draws:0,winsB:0,lastScore:'首次交锋'},
+};
+function getH2H(aId, bId) {
+  const k1 = aId+'-'+bId, k2 = bId+'-'+aId;
+  return H2H[k1] || H2H[k2] || null;
+}
+
+// ============ ENHANCED PREDICTION ENGINE ============
+
+// Composite power score from ELO + FIFA rank + market odds
+function compositePower(teamId) {
+  const t = TEAM_MAP[teamId];
+  const eloNorm = t.elo / 2100; // normalize to ~1.0
+  const fifaRank = FIFA_RANKINGS[teamId] || 25;
+  const fifaNorm = (49 - fifaRank) / 48; // invert and normalize
+  const odds = ODDS[teamId] || 300;
+  const marketNorm = Math.min(1, 1 / (1 + Math.log10(odds))); // log-transform odds
+  
+  // Recent form score (0-1)
+  const rd = RECENT_DATA[teamId] || {wins:4,draws:2,losses:4};
+  const totalGames = rd.wins + rd.draws + rd.losses;
+  const formScore = (rd.wins * 3 + rd.draws) / (totalGames * 3);
+  const qualiScore = (rd.qualiPerf || 65) / 100;
+  const injuryPenalty = 1 - (rd.injuries || 0) * 0.05; // each injury level costs 5%
+  
+  // Weighted composite: ELO(30%) + FIFA(15%) + Market(20%) + Form(20%) + Quali(15%)
+  const composite = eloNorm * 0.30 + fifaNorm * 0.15 + marketNorm * 0.20 + formScore * 0.20 + qualiScore * 0.15;
+  
+  return {
+    composite: composite * injuryPenalty,
+    breakdown: { elo: eloNorm, fifa: fifaNorm, market: marketNorm, form: formScore, quali: qualiScore, injury: injuryPenalty }
+  };
+}
+
+// ============ MATCH ENVIRONMENT FACTOR ============
+// Adjusts relative team power based on venue altitude, climate, indoor/outdoor
+function environmentFactor(teamAId, teamBId, venueKey) {
+  const regA = TEAM_REGIONS[teamAId] || {continent:"未知",climate:"温带"};
+  const regB = TEAM_REGIONS[teamBId] || {continent:"未知",climate:"温带"};
+  const venue = VENUES[venueKey];
+  if (!venue) return { factorA: 1.0, factorB: 1.0, reasons: [], venueNote: "场馆数据缺失" };
+
+  let factorA = 1.0, factorB = 1.0;
+  const reasons = [];
+
+  // 1. ALTITUDE EFFECT (major factor at >1500m)
+  if (venue.altitude >= 2000) {
+    const highAltNativeA = regA.climate.includes("高原") || regA.continent === "南美" && ["ECU","COL","BOL"].includes(teamAId); // dummy check
+    const highAltNativeB = regB.climate.includes("高原") || regB.continent === "南美" && ["ECU","COL","BOL"].includes(teamBId);
+    const isHomeA = regA.continent === venue.climate.includes("高原") ? "北美" : ""; // Mexico home
+    
+    // Extreme altitude (Mexico City 2240m) 
+    if (!highAltNativeA && teamAId !== "MEX") factorA *= 0.85; // 15% performance drop
+    if (!highAltNativeB && teamBId !== "MEX") factorB *= 0.85;
+    // Mexico gets a boost at Azteca
+    if (teamAId === "MEX") factorA *= 1.10;
+    if (teamBId === "MEX") factorB *= 1.10;
+    // Ecuador/Colombia native to high altitude get smaller penalty
+    if (highAltNativeA) factorA *= 0.95;
+    if (highAltNativeB) factorB *= 0.95;
+    reasons.push(`🫁 <strong>海拔影响</strong>：${venueKey}海拔${venue.altitude}m，非高原球队体能衰减${teamAId==="MEX"||teamBId==="MEX"?"，墨西哥本土优势显著":"10-15%"}。`);
+  } else if (venue.altitude >= 1000) {
+    // Moderate altitude (Guadalajara 1566m)
+    const nativeHighA = regA.climate.includes("高原");
+    const nativeHighB = regB.climate.includes("高原");
+    if (!nativeHighA) factorA *= 0.93;
+    if (!nativeHighB) factorB *= 0.93;
+    reasons.push(`🫁 <strong>海拔影响</strong>：${venueKey}海拔${venue.altitude}m，非高原球队有轻微体能下降。`);
+  }
+
+  // 2. CLIMATE MISMATCH
+  if (!venue.indoor) {
+    // Hot/humid venues (Miami, Houston outdoor, etc.)
+    if (venue.humidity === "湿热" || venue.humidity === "潮湿" && venue.temp >= 28) {
+      const coldNativeA = regA.climate.includes("温带") && !regA.climate.includes("热带");
+      const coldNativeB = regB.climate.includes("温带") && !regB.climate.includes("热带");
+      const tropicalNativeA = regA.climate.includes("热带");
+      const tropicalNativeB = regB.climate.includes("热带");
+      if (coldNativeA) factorA *= 0.92;
+      if (coldNativeB) factorB *= 0.92;
+      if (tropicalNativeA) factorA *= 1.05;
+      if (tropicalNativeB) factorB *= 1.05;
+      reasons.push(`🌡️ <strong>气候影响</strong>：${venueKey} ${venue.humidity}、${venue.temp}°C，温带球队体力消耗增大，热带球队更具适应性。`);
+    }
+    // Very hot outdoor
+    else if (venue.temp >= 30) {
+      const coolNativeA = regA.climate.includes("温带") || regA.climate.includes("海洋");
+      const coolNativeB = regB.climate.includes("温带") || regB.climate.includes("海洋");
+      if (coolNativeA) factorA *= 0.94;
+      if (coolNativeB) factorB *= 0.94;
+      reasons.push(`🌡️ <strong>高温影响</strong>：${venueKey} 高温${venue.temp}°C，温带球队体能消耗更大。`);
+    }
+    // Cold venues
+    else if (venue.temp <= 18) {
+      const warmNativeA = regA.climate.includes("热带") || regA.climate.includes("沙漠");
+      const warmNativeB = regB.climate.includes("热带") || regB.climate.includes("沙漠");
+      if (warmNativeA) factorA *= 0.93;
+      if (warmNativeB) factorB *= 0.93;
+      reasons.push(`🌡️ <strong>低温影响</strong>：${venueKey} 仅${venue.temp}°C，热带/沙漠球队不适应低温。`);
+    }
+  } else {
+    reasons.push(`🏟️ <strong>室内球场</strong>：${venueKey}为室内恒温球场，气候差异被消除，双方公平竞技。`);
+  }
+
+  // 3. TRAVEL & CONTINENT SWITCH
+  const sameContinentA = regA.continent === "北美" || regA.continent === "中北美";
+  const sameContinentB = regB.continent === "北美" || regB.continent === "中北美";
+  const farTravelA = !sameContinentA && (regA.continent === "亚洲" || regA.continent === "大洋洲");
+  const farTravelB = !sameContinentB && (regB.continent === "亚洲" || regB.continent === "大洋洲");
+  if (farTravelA) { factorA *= 0.96; reasons.push(`✈️ ${TEAM_MAP[teamAId]?.name||''} 跨洲长途飞行，时差调整影响状态。`); }
+  if (farTravelB) { factorB *= 0.96; reasons.push(`✈️ ${TEAM_MAP[teamBId]?.name||''} 跨洲长途飞行，时差调整影响状态。`); }
+
+  return { factorA, factorB, reasons, venueNote: venue.note || "" };
+}
+
+function eloProb(eloA, eloB) {
+  const pA = 1 / (1 + Math.pow(10, (eloB - eloA) / 400));
+  const gap = Math.abs(eloA - eloB);
+  const pDraw = Math.max(0.08, 0.32 - gap / 800);
+  return { pWin: Math.max(0.01, pA - pDraw / 2), pDraw, pLose: Math.max(0.01, 1 - pA - pDraw/2) };
+}
+
+function poissonLambda(teamAtk, teamMid, oppDef, oppGK) {
+  const atkScore = teamAtk * 0.55 + teamMid * 0.45;
+  const defScore = oppDef * 0.55 + oppGK * 0.45;
+  return Math.max(0.1, (atkScore / defScore) * 1.8);
+}
+
+// Poisson PMF
+function poisson(k, lambda) {
+  if (k < 0) return 0;
+  return Math.exp(-lambda) * Math.pow(lambda, k) / factorial(k);
+}
+
+function factorial(n) {
+  if (n <= 1) return 1;
+  let r = 1;
+  for (let i = 2; i <= n; i++) r *= i;
+  return r;
+}
+
+// Monte Carlo single match
+function simulateMatch(teamA, teamB, N = 10000, venueKey = null) {
+  // Composite power scores
+  const cpA = compositePower(teamA.id);
+  const cpB = compositePower(teamB.id);
+  
+  // ELO base probabilities
+  const { pWin: eloWin, pDraw: eloDraw, pLose: eloLose } = eloProb(teamA.elo, teamB.elo);
+  
+  // Market odds implied probability (if both have odds data)
+  const oddsA = ODDS[teamA.id], oddsB = ODDS[teamB.id];
+  let marketProbA = 0.5, marketProbB = 0.5;
+  if (oddsA && oddsB) {
+    const mpA = oddsToProb(oddsA), mpB = oddsToProb(oddsB);
+    marketProbA = mpA / (mpA + mpB);
+    marketProbB = mpB / (mpA + mpB);
+  }
+  
+  // Fifa rank advantage
+  const rankA = FIFA_RANKINGS[teamA.id] || 25, rankB = FIFA_RANKINGS[teamB.id] || 25;
+  const rankAdvA = (rankB - rankA) / 48 * 0.5 + 0.5;
+  
+  // H2H bonus
+  const h2h = getH2H(teamA.id, teamB.id);
+  const h2hProbA = h2h && h2h.matches > 0
+    ? (h2h.winsA + h2h.draws * 0.5) / h2h.matches
+    : 0.5;
+  
+  // Environment factor (venue altitude, climate, etc.)
+  const env = venueKey ? environmentFactor(teamA.id, teamB.id, venueKey) : { factorA:1.0, factorB:1.0, reasons:[], venueNote:"" };
+
+  // Weighted win probability
+  const blendedWinA = eloWin * 0.25 + marketProbA * 0.20 + rankAdvA * 0.15 + (cpA.composite / (cpA.composite + cpB.composite)) * 0.25 + h2hProbA * 0.10 + (env.factorA > env.factorB ? 0.05 : env.factorA < env.factorB ? -0.05 : 0);
+  const blendedWinB = eloLose * 0.25 + marketProbB * 0.20 + (1 - rankAdvA) * 0.15 + (cpB.composite / (cpA.composite + cpB.composite)) * 0.25 + (1 - h2hProbA) * 0.10 + (env.factorB > env.factorA ? 0.05 : env.factorB < env.factorA ? -0.05 : 0);
+  const blendedDraw = Math.max(0.05, 1 - blendedWinA - blendedWinB);
+  const total = blendedWinA + blendedDraw + blendedWinB;
+  const finalWinA = blendedWinA / total;
+  const finalDraw = blendedDraw / total;
+  const finalWinB = 1 - finalWinA - finalDraw;
+
+  // Adjust Poisson lambdas with composite power + environment factor + blended model signal
+  const baseLamA = poissonLambda(teamA.lines.attack, teamA.lines.midfield, teamB.lines.defense, teamB.lines.goalkeeper);
+  const baseLamB = poissonLambda(teamB.lines.attack, teamB.lines.midfield, teamA.lines.defense, teamA.lines.goalkeeper);
+  const nonDrawTotal = Math.max(0.1, finalWinA + finalWinB);
+  const blendedAttackShareA = finalWinA / nonDrawTotal;
+  const modelBoostA = 0.75 + blendedAttackShareA * 0.5;
+  const modelBoostB = 1.25 - blendedAttackShareA * 0.5;
+  const lamA = baseLamA * (cpA.composite / Math.max(0.3, cpB.composite)) * env.factorA * modelBoostA * 0.8;
+  const lamB = baseLamB * (cpB.composite / Math.max(0.3, cpA.composite)) * env.factorB * modelBoostB * 0.8;
+
+  const results = { win:0, draw:0, lose:0 };
+  const scoreMap = {}, scoreWin = {}, scoreDraw = {}, scoreLose = {}, halfMap = {}, totalGoals = {};
+  let bestScore = null;
+
+  for (let i = 0; i < N; i++) {
+    const gA = poissonRand(lamA);
+    const gB = poissonRand(lamB);
+    const hA = poissonRand(lamA * 0.4);
+    const hB = poissonRand(lamB * 0.4);
+    const halfResult = hA > hB ? 'H' : hA < hB ? 'A' : 'D';
+    const fullResult = gA > gB ? 'H' : gA < gB ? 'A' : 'D';
+    const haKey = halfResult + '-' + fullResult;
+    halfMap[haKey] = (halfMap[haKey] || 0) + 1;
+    const key = gA + '-' + gB;
+    scoreMap[key] = (scoreMap[key] || 0) + 1;
+    if (gA > gB) { results.win++; scoreWin[key] = (scoreWin[key] || 0) + 1; }
+    else if (gA === gB) { results.draw++; scoreDraw[key] = (scoreDraw[key] || 0) + 1; }
+    else { results.lose++; scoreLose[key] = (scoreLose[key] || 0) + 1; }
+    const tot = gA + gB;
+    totalGoals[tot] = (totalGoals[tot] || 0) + 1;
+  }
+
+  // Pick bestScore from the most likely outcome category (not globally)
+  const pWin = results.win / N, pDraw = results.draw / N, pLose = results.lose / N;
+  let targetScoreMap;
+  if (pWin >= pDraw && pWin >= pLose) targetScoreMap = scoreWin;
+  else if (pDraw >= pWin && pDraw >= pLose) targetScoreMap = scoreDraw;
+  else targetScoreMap = scoreLose;
+  // Fallback to global if chosen category is empty (shouldn't happen with 10000 sims)
+  if (Object.keys(targetScoreMap).length === 0) targetScoreMap = scoreMap;
+  let maxCount = 0;
+  for (const [k, v] of Object.entries(targetScoreMap)) {
+    if (v > maxCount) { maxCount = v; bestScore = k; }
+  }
+
+  const halfLabels = { 'H-H':'主胜/主胜','H-D':'主胜/平','H-A':'主胜/客胜','D-H':'平/主胜','D-D':'平/平','D-A':'平/客胜','A-H':'客胜/主胜','A-D':'客胜/平','A-A':'客胜/客胜' };
+  const halfCombo = {};
+  for (const [k, v] of Object.entries(halfMap)) {
+    halfCombo[halfLabels[k] || k] = (v / N * 100).toFixed(1);
+  }
+
+  const ranges = { '0球':0, '1球':0, '2球':0, '3球':0, '4球':0, '5球+':0 };
+  for (const [k, v] of Object.entries(totalGoals)) {
+    const n = parseInt(k);
+    if (n <= 4) ranges[n+'球'] += v;
+    else ranges['5球+'] += v;
+  }
+  const rangePcts = {};
+  for (const [k, v] of Object.entries(ranges)) {
+    rangePcts[k] = (v / N * 100).toFixed(1);
+  }
+
+  return {
+    pWin: (results.win / N * 100).toFixed(1),
+    pDraw: (results.draw / N * 100).toFixed(1),
+    pLose: (results.lose / N * 100).toFixed(1),
+    blendedWinA: (finalWinA * 100).toFixed(1),
+    blendedDraw: (finalDraw * 100).toFixed(1),
+    blendedWinB: (finalWinB * 100).toFixed(1),
+    bestScore, halfCombo, rangePcts,
+    lamA: lamA.toFixed(2), lamB: lamB.toFixed(2),
+    cpA, cpB, h2h, env, venueKey,
+    eloProbs: { pWin: (eloWin*100).toFixed(1), pDraw: (eloDraw*100).toFixed(1), pLose: (eloLose*100).toFixed(1) },
+    marketProbs: { pWin: (marketProbA*100).toFixed(1), pDraw: '—', pLose: (marketProbB*100).toFixed(1) }
+  };
+}
+
+// ============ SEEDED RANDOM NUMBER GENERATOR ============
+// Mulberry32 - deterministic, fast, good distribution
+let SEED = 42;
+function setSeed(seed) {
+  SEED = seed | 0;
+}
+function seededRandom() {
+  SEED |= 0;
+  SEED = SEED + 0x6D2B79F5 | 0;
+  let t = Math.imul(SEED ^ SEED >>> 15, 1 | SEED);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+  return ((t ^ t >>> 14) >>> 0) / 4294967296;
+}
+function reseedFromMatch(matchId) {
+  // Hash the match ID to a stable seed
+  let hash = 0;
+  for (let i = 0; i < matchId.length; i++) {
+    hash = ((hash << 5) - hash) + matchId.charCodeAt(i) | 0;
+  }
+  setSeed(hash);
+}
+
+function poissonRand(lambda) {
+  const L = Math.exp(-lambda);
+  let k = 0, p = 1;
+  do { k++; p *= seededRandom(); } while (p > L);
+  return k - 1;
+}
+
+// ============ REASON GENERATION ============
+
+function generateReasons(teamA, teamB, result) {
+  const reasons = [];
+  const rdA = RECENT_DATA[teamA.id] || {}, rdB = RECENT_DATA[teamB.id] || {};
+  const rankA = FIFA_RANKINGS[teamA.id] || 25, rankB = FIFA_RANKINGS[teamB.id] || 25;
+  const oddsA = ODDS[teamA.id], oddsB = ODDS[teamB.id];
+  
+  // 1. Composite power breakdown
+  reasons.push(`<strong>🏆 综合实力</strong>：${teamA.emoji} ${teamA.name} ELO ${teamA.elo}（FIFA#${rankA}），${teamB.emoji} ${teamB.name} ELO ${teamB.elo}（FIFA#${rankB}）。综合评分模型偏向 ${result.pWin > result.pLose ? teamA.name : teamB.name}（权重: ELO 25% + 赔率 20% + FIFA 15% + 状态 20% + 预选赛 10% + 交锋 10%）。`);
+  
+  // 2. Market odds
+  if (oddsA && oddsB) {
+    reasons.push(`<strong>💰 赔率参考</strong>：市场赔率 ${teamA.name} ${oddsA} vs ${teamB.name} ${oddsB}，反推市场胜率 ${result.marketProbs.pWin}% vs ${result.marketProbs.pLose}%。`);
+  }
+
+  // 3. Recent form
+  if (rdA.wins !== undefined && rdB.wins !== undefined) {
+    const totalA = rdA.wins + rdA.draws + rdA.losses;
+    const totalB = rdB.wins + rdB.draws + rdB.losses;
+    reasons.push(`<strong>📊 近期状态</strong>：${teamA.name} 近${totalA}场 ${rdA.wins}胜${rdA.draws}平${rdA.losses}负（胜率${((rdA.wins*3+rdA.draws)/(totalA*3)*100).toFixed(0)}%），${teamB.name} 近${totalB}场 ${rdB.wins}胜${rdB.draws}平${rdB.losses}负（胜率${((rdB.wins*3+rdB.draws)/(totalB*3)*100).toFixed(0)}%）。`);
+  }
+
+  // 4. Qualifying performance
+  reasons.push(`<strong>🏅 预选赛表现</strong>：${teamA.name} 预选赛评分 ${rdA.qualiPerf||65}，${teamB.name} 预选赛评分 ${rdB.qualiPerf||65}。${rdA.qualiPerf > rdB.qualiPerf ? teamA.name+' 预选赛更强势' : rdB.qualiPerf > rdA.qualiPerf ? teamB.name+' 预选赛更强势' : '两队预选赛表现相当'}。`);
+
+  // 5. Injuries
+  if (rdA.injuries > 0 || rdB.injuries > 0) {
+    let injText = '<strong>🏥 伤病影响</strong>：';
+    if (rdA.injuries > 0) injText += `${teamA.name} 有${rdA.injuries <= 1 ? '轻度' : rdA.injuries <= 2 ? '中度' : '重度'}伤病（战力下调${rdA.injuries*5}%）`;
+    if (rdA.injuries > 0 && rdB.injuries > 0) injText += '，';
+    if (rdB.injuries > 0) injText += `${teamB.name} 有${rdB.injuries <= 1 ? '轻度' : rdB.injuries <= 2 ? '中度' : '重度'}伤病（战力下调${rdB.injuries*5}%）`;
+    reasons.push(injText + '。');
+  }
+
+  // 6. H2H
+  if (result.h2h && result.h2h.matches > 0) {
+    const h = result.h2h;
+    reasons.push(`<strong>⚔️ 历史交锋</strong>：近${h.matches}次交手 ${teamA.name} ${h.winsA}胜${h.draws}平${h.winsB}负，最近一场 ${h.lastScore}。`);
+  }
+
+  // 7. Attack/Defense analysis
+  const atkA = teamA.lines.attack, defA = teamA.lines.defense;
+  const atkB = teamB.lines.attack, defB = teamB.lines.defense;
+  const atkGapAB = atkA - defB;
+  const atkGapBA = atkB - defA;
+  if (atkGapAB > 10) {
+    const topFwd = teamA.players.filter(p=>p.p==="前锋").sort((a,b)=>b.r-a.r)[0];
+    reasons.push(`<strong>🎯 关键对位</strong>：${teamA.emoji} ${teamA.name} 前锋线（${atkA}）对 ${teamB.name} 后防（${defB}）形成 ${atkGapAB} 分优势${topFwd ? `，<strong>${topFwd.n}</strong>（${topFwd.r}）是破局关键` : ''}。`);
+  }
+  if (atkGapBA > 10) {
+    const topFwd = teamB.players.filter(p=>p.p==="前锋").sort((a,b)=>b.r-a.r)[0];
+    reasons.push(`<strong>🎯 关键对位</strong>：${teamB.emoji} ${teamB.name} 前锋线（${atkB}）对 ${teamA.name} 后防（${defA}）优势 ${atkGapBA} 分${topFwd ? `，<strong>${topFwd.n}</strong>（${topFwd.r}）需重点盯防` : ''}。`);
+  }
+
+  // 7b. Environment
+  if (result.env && result.env.reasons.length > 0) {
+    result.env.reasons.forEach(r => reasons.push(r));
+  }
+
+  // 8. Expected goals
+  reasons.push(`<strong>📈 进球预期</strong>：模型预期 ${teamA.emoji} ${teamA.name} 进球 <strong>${result.lamA}</strong>，${teamB.emoji} ${teamB.name} 进球 <strong>${result.lamB}</strong>（综合 ELO+FIFA+赔率+状态+环境 加权泊松推导）。`);
+
+  return reasons.map(r => `<p>${r}</p>`).join('');
+}
+
+function generateHalfReasons(teamA, teamB, result, halfCombo) {
+  const reasons = [];
+  const topH = Object.entries(halfCombo).sort((a,b)=>parseFloat(b[1])-parseFloat(a[1]))[0];
+  if (topH) {
+    reasons.push(`半全场最可能出现 "<strong>${topH[0]}</strong>"（概率 ${topH[1]}%），反映双方攻防节奏和体能分配的预期趋势。`);
+  }
+  const goals = Object.entries(result.rangePcts).sort((a,b)=>parseFloat(b[1])-parseFloat(a[1]))[0];
+  if (goals) {
+    reasons.push(`总进球最可能落在 <strong>${goals[0]}</strong> 区间（概率 ${goals[1]}%），基于综合进攻效率（λ=${result.lamA}/${result.lamB}）的泊松分布推导。`);
+  }
+  const rdA = RECENT_DATA[teamA.id] || {}, rdB = RECENT_DATA[teamB.id] || {};
+  if (rdA.notes && rdB.notes) {
+    reasons.push(`<strong>📝 赛前情报</strong>：${teamA.emoji} ${teamA.name} — ${rdA.notes}；${teamB.emoji} ${teamB.name} — ${rdB.notes}。`);
+  }
+  return reasons.map(r => `<p>${r}</p>`).join('');
+}
+
+// ============ FULL TOURNAMENT SIMULATION ============
+
+function simulateGroupStage() {
+  const groups = {};
+  TEAMS.forEach(t => {
+    if (!groups[t.group]) groups[t.group] = [];
+    groups[t.group].push(t);
+  });
+  // Simulate each group
+  const standings = {};
+  for (const [g, teams] of Object.entries(groups)) {
+    const results = [];
+    for (let i = 0; i < teams.length; i++) {
+      for (let j = i + 1; j < teams.length; j++) {
+        const cpI = compositePower(teams[i].id), cpJ = compositePower(teams[j].id);
+        const lamA = poissonLambda(teams[i].lines.attack, teams[i].lines.midfield, teams[j].lines.defense, teams[j].lines.goalkeeper) * (cpI.composite / Math.max(0.3, cpJ.composite)) * 0.8;
+        const lamB = poissonLambda(teams[j].lines.attack, teams[j].lines.midfield, teams[i].lines.defense, teams[i].lines.goalkeeper) * (cpJ.composite / Math.max(0.3, cpI.composite)) * 0.8;
+        const gA = poissonRand(lamA), gB = poissonRand(lamB);
+        results.push({ t1: teams[i].id, t2: teams[j].id, g1: gA, g2: gB });
+      }
+    }
+    // Calculate standings
+    const pts = {};
+    teams.forEach(t => { pts[t.id] = { pts:0, gd:0, gf:0, id:t.id }; });
+    results.forEach(r => {
+      if (r.g1 > r.g2) pts[r.t1].pts += 3;
+      else if (r.g1 < r.g2) pts[r.t2].pts += 3;
+      else { pts[r.t1].pts += 1; pts[r.t2].pts += 1; }
+      pts[r.t1].gd += r.g1 - r.g2; pts[r.t2].gd += r.g2 - r.g1;
+      pts[r.t1].gf += r.g1; pts[r.t2].gf += r.g2;
+    });
+    const sorted = Object.values(pts).sort((a,b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf);
+    standings[g] = { teams: sorted, results };
+  }
+  return standings;
+}
+
+function simKnockoutMatch(t1, t2, venueKey = "纽约/新泽西") {
+  const cpA = compositePower(t1.id), cpB = compositePower(t2.id);
+  const env = venueKey ? environmentFactor(t1.id, t2.id, venueKey) : { factorA:1.0, factorB:1.0 };
+  const baseLamA = poissonLambda(t1.lines.attack, t1.lines.midfield, t2.lines.defense, t2.lines.goalkeeper);
+  const baseLamB = poissonLambda(t2.lines.attack, t2.lines.midfield, t1.lines.defense, t1.lines.goalkeeper);
+  const lamA = baseLamA * (cpA.composite / Math.max(0.3, cpB.composite)) * env.factorA * 0.8;
+  const lamB = baseLamB * (cpB.composite / Math.max(0.3, cpA.composite)) * env.factorB * 0.8;
+  let g1, g2;
+  g1 = poissonRand(lamA); g2 = poissonRand(lamB);
+  if (g1 === g2) {
+    const et1 = poissonRand(lamA * 0.3), et2 = poissonRand(lamB * 0.3);
+    g1 += et1; g2 += et2;
+  }
+  if (g1 === g2) {
+    const win = seededRandom() > 0.5 ? 't1' : 't2';
+    return { t1: t1.id, t2: t2.id, g1, g2, winner: win === 't1' ? t1.id : t2.id, pens: true };
+  }
+  return { t1: t1.id, t2: t2.id, g1, g2, winner: g1 > g2 ? t1.id : t2.id, pens: false };
+}
+
+function simulateFullTournament() {
+  // Group stage
+  const groupStandings = simulateGroupStage();
+
+  // Get qualified: top 2 + 8 best 3rd place
+  const groupWinners = []; const groupRunners = []; const groupThirds = [];
+  for (const [g, s] of Object.entries(groupStandings)) {
+    groupWinners.push(s.teams[0].id);
+    groupRunners.push(s.teams[1].id);
+    groupThirds.push({ id: s.teams[2].id, pts: s.teams[2].pts, gd: s.teams[2].gd, gf: s.teams[2].gf, group: g });
+  }
+  groupThirds.sort((a,b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf);
+  const bestThirds = groupThirds.slice(0, 8).map(t => t.id);
+
+  // Round of 32 matches
+  const allMatches = [];
+  const round32 = [];
+  // Simplified pairing: group winners vs best thirds / runners up
+  const qualifiedTeams = [...groupWinners, ...groupRunners, ...bestThirds];
+  const shuffled = qualifiedTeams.sort(() => seededRandom() - 0.5);
+
+  for (let i = 0; i < 16; i++) {
+    const t1 = TEAM_MAP[shuffled[i*2]], t2 = TEAM_MAP[shuffled[i*2+1]];
+    const m = simKnockoutMatch(t1, t2);
+    m.round = '32强';
+    round32.push(m);
+  }
+  allMatches.push({ round: '32强', matches: round32 });
+
+  // Round of 16
+  const winners16 = round32.map(m => TEAM_MAP[m.winner]);
+  const round16 = [];
+  for (let i = 0; i < 8; i++) {
+    const m = simKnockoutMatch(winners16[i*2], winners16[i*2+1]);
+    m.round = '16强';
+    round16.push(m);
+  }
+  allMatches.push({ round: '16强', matches: round16 });
+
+  // Quarter-finals
+  const winners8 = round16.map(m => TEAM_MAP[m.winner]);
+  const quarters = [];
+  for (let i = 0; i < 4; i++) {
+    const m = simKnockoutMatch(winners8[i*2], winners8[i*2+1]);
+    m.round = '1/4决赛';
+    quarters.push(m);
+  }
+  allMatches.push({ round: '1/4决赛', matches: quarters });
+
+  // Semi-finals
+  const winners4 = quarters.map(m => TEAM_MAP[m.winner]);
+  const semis = [];
+  for (let i = 0; i < 2; i++) {
+    const m = simKnockoutMatch(winners4[i*2], winners4[i*2+1]);
+    m.round = '半决赛';
+    semis.push(m);
+  }
+  allMatches.push({ round: '半决赛', matches: semis });
+
+  // Third place
+  const losersSemi = [semis[0].winner === semis[0].t1 ? semis[0].t2 : semis[0].t1,
+                      semis[1].winner === semis[1].t1 ? semis[1].t2 : semis[1].t1];
+  const t3m = simKnockoutMatch(TEAM_MAP[losersSemi[0]], TEAM_MAP[losersSemi[1]]);
+  t3m.round = '三四名决赛';
+
+  // Final
+  const finalists = semis.map(m => TEAM_MAP[m.winner]);
+  const finalM = simKnockoutMatch(finalists[0], finalists[1]);
+  finalM.round = '决赛';
+
+  allMatches.push({ round: '三四名决赛', matches: [t3m] });
+  allMatches.push({ round: '决赛', matches: [finalM] });
+
+  return { groupStandings, knockout: allMatches, champion: TEAM_MAP[finalM.winner], finalMatch: finalM, thirdMatch: t3m };
+}
+
+function runNTournaments(N = 10000) {
+  const champCount = {};
+  TEAMS.forEach(t => { champCount[t.id] = 0; });
+  const sampleByChampion = {};
+
+  for (let i = 0; i < N; i++) {
+    const t = simulateFullTournament();
+    champCount[t.champion.id]++;
+    if (!sampleByChampion[t.champion.id]) sampleByChampion[t.champion.id] = t;
+  }
+  const champProbs = {};
+  TEAMS.forEach(t => { champProbs[t.id] = (champCount[t.id] / N * 100).toFixed(2); });
+  const topChampionId = Object.entries(champCount).sort((a,b) => b[1] - a[1])[0][0];
+  const sampleTournament = sampleByChampion[topChampionId] || simulateFullTournament();
+
+  return { champProbs, sampleTournament };
+}
+
+// ============ UI ============
+
+function populateSchedule() {
+  const sel = document.getElementById('matchSelect');
+  const groups = {};
+  SCHEDULE.forEach(m => {
+    if (!groups[m.round]) groups[m.round] = [];
+    groups[m.round].push(m);
+  });
+  let html = '<option value="">—— 请选择一场比赛 ——</option>';
+  for (const [round, matches] of Object.entries(groups)) {
+    html += `<optgroup label="${round}">`;
+    matches.forEach(m => {
+      const ht = TEAM_MAP[m.home], at = TEAM_MAP[m.away];
+      html += `<option value="${m.id}">${m.date} ${m.time} | ${ht.emoji} ${ht.name} vs ${at.emoji} ${at.name}</option>`;
+    });
+    html += '</optgroup>';
+  }
+  sel.innerHTML = html;
+}
+
+function validatePredict() {
+  const mId = document.getElementById('matchSelect').value;
+  const btn = document.getElementById('btnPredict');
+  const preview = document.getElementById('matchPreview');
+  if (!mId) {
+    btn.disabled = true;
+    preview.style.display = 'none';
+    return;
+  }
+  btn.disabled = false;
+  const m = SCHEDULE.find(s => s.id === mId);
+  if (!m) return;
+  const ht = TEAM_MAP[m.home], at = TEAM_MAP[m.away];
+  document.getElementById('mpTeamA').innerHTML = `${ht.emoji} ${ht.name} <span style="font-size:0.8rem;color:var(--muted)">ELO:${ht.elo}</span>`;
+  document.getElementById('mpTeamB').innerHTML = `${at.emoji} ${at.name} <span style="font-size:0.8rem;color:var(--muted)">ELO:${at.elo}</span>`;
+  const venueData = VENUES[m.venue];
+  const venueInfo = venueData ? `🏟️ ${m.venue} · 海拔${venueData.altitude}m · ${venueData.climate} · ${venueData.indoor?'室内':'室外'} · ${venueData.note}` : `🏟️ ${m.venue}`;
+  document.getElementById('mpInfo').textContent = `${m.round} · ${m.date} ${m.time} · ${venueInfo}`;
+  preview.style.display = '';
+}
+
+document.getElementById('matchSelect').addEventListener('change', validatePredict);
+
+// ============ PITCH RENDERER ============
+function parseFormation(formation) {
+  return formation.split('-').map(Number);
+}
+
+function getLineYPositions(count) {
+  switch(count) {
+    case 1: return [50];
+    case 2: return [38, 62];
+    case 3: return [27, 50, 73];
+    case 4: return [20, 40, 60, 80];
+    case 5: return [17, 33, 50, 67, 83];
+    default: return [50];
+  }
+}
+
+function assignPlayersToSlots(roster, formationLines) {
+  if (!roster) return [];
+  const starters = roster.squad.filter(p => p.starter);
+  const slots = [];
+  const used = new Set();
+  const takePlayers = (candidates, count) => {
+    const picked = [];
+    for (const p of candidates) {
+      if (!used.has(p) && picked.length < count) {
+        picked.push(p);
+        used.add(p);
+      }
+    }
+    for (const p of starters) {
+      if (!used.has(p) && picked.length < count) {
+        picked.push(p);
+        used.add(p);
+      }
+    }
+    return picked;
+  };
+
+  const gk = takePlayers(starters.filter(p => p.pos.includes('门将')), 1);
+  if (gk.length > 0) slots.push({ player: gk[0], line: -1, idx: 0 });
+
+  const defenders = takePlayers(starters.filter(p => p.pos.includes('后卫') && !p.pos.includes('翼卫')), formationLines[0]);
+  defenders.forEach((player, idx) => slots.push({ player, line: 0, idx }));
+
+  const midfieldCandidates = starters.filter(p =>
+    p.pos.includes('中场') || p.pos.includes('后腰') ||
+    p.pos.includes('前腰') || p.pos.includes('中前卫') ||
+    p.pos.includes('前卫') || p.pos.includes('翼卫')
+  );
+  for (let li = 1; li < formationLines.length - 1; li++) {
+    const midfielders = takePlayers(midfieldCandidates, formationLines[li]);
+    midfielders.forEach((player, idx) => slots.push({ player, line: li, idx }));
+  }
+
+  const lastLine = formationLines.length - 1;
+  const forwards = takePlayers(starters.filter(p => p.pos.includes('前锋') || p.pos.includes('中锋') || p.pos.includes('边锋')), formationLines[lastLine]);
+  forwards.forEach((player, idx) => slots.push({ player, line: lastLine, idx }));
+  return slots;
+}
+
+function showPlayerTooltip(e, data) {
+  const tt = document.getElementById('playerTooltip');
+  tt.innerHTML = `
+    <div class="tt-name">${data.teamEmoji} ${data.playerName}</div>
+    <div class="tt-row"><span class="tt-label">国家队</span><span>${data.teamEmoji} ${data.teamName}</span></div>
+    <div class="tt-row"><span class="tt-label">位置</span><span>${data.playerPos}</span></div>
+    <div class="tt-row"><span class="tt-label">俱乐部</span><span>${data.playerClub || '-'}</span></div>
+    <div class="tt-rating">⚡ ${data.playerRating}</div>
+  `;
+  // Position tooltip near cursor but keep it on screen
+  let left = e.clientX + 16;
+  let top = e.clientY - 10;
+  if (left + 220 > window.innerWidth) left = e.clientX - 220;
+  if (top + 120 > window.innerHeight) top = e.clientY - 130;
+  tt.style.left = left + 'px';
+  tt.style.top = top + 'px';
+  tt.classList.add('active');
+}
+
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.pitch-player')) {
+    document.getElementById('playerTooltip').classList.remove('active');
+  }
+});
+
+// Top tabs
+document.querySelectorAll('.top-tab').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.top-tab').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    document.getElementById('tab-match').style.display = this.dataset.tab === 'match' ? '' : 'none';
+    document.getElementById('tab-squad').style.display = this.dataset.tab === 'squad' ? '' : 'none';
+    document.getElementById('tab-results').style.display = this.dataset.tab === 'results' ? '' : 'none';
+    document.getElementById('tab-tournament').style.display = this.dataset.tab === 'tournament' ? '' : 'none';
+    if (this.dataset.tab === 'results') renderResultsTab();
+  });
+});
+
+// Sub tabs
+document.querySelectorAll('.sub-tab').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.result-section').forEach(p => p.classList.remove('active'));
+    this.classList.add('active');
+    document.getElementById(this.dataset.sub).classList.add('active');
+  });
+});
+
+// Predict button
+document.getElementById('btnPredict').addEventListener('click', function() {
+  const mId = document.getElementById('matchSelect').value;
+  if (!mId) return;
+  const m = SCHEDULE.find(s => s.id === mId);
+  if (!m) return;
+  reseedFromMatch(mId); // Deterministic seed from match ID
+  const aId = m.home, bId = m.away;
+  const teamA = TEAM_MAP[aId], teamB = TEAM_MAP[bId];
+  const result = simulateMatch(teamA, teamB, 10000, m.venue);
+
+  document.getElementById('resultCard').style.display = '';
+
+  // Panel 1: Score & Probabilities
+  document.getElementById('panel-score').innerHTML = `
+    <h2>胜平负概率 &amp; 预测比分</h2>
+    <div class="score-display">${teamA.emoji} ${result.bestScore} ${teamB.emoji}</div>
+    <div class="prob-row">
+      <span class="prob-label" style="color:var(--green)">${teamA.name}胜</span>
+      <div class="prob-bar-wrap"><div class="prob-bar p-win" style="width:${result.pWin}%">${result.pWin}%</div></div>
+      <span class="prob-pct">${result.pWin}%</span>
+    </div>
+    <div class="prob-row">
+      <span class="prob-label" style="color:var(--yellow)">平局</span>
+      <div class="prob-bar-wrap"><div class="prob-bar p-draw" style="width:${result.pDraw}%">${result.pDraw}%</div></div>
+      <span class="prob-pct">${result.pDraw}%</span>
+    </div>
+    <div class="prob-row">
+      <span class="prob-label" style="color:var(--red)">${teamB.name}胜</span>
+      <div class="prob-bar-wrap"><div class="prob-bar p-lose" style="width:${result.pLose}%">${result.pLose}%</div></div>
+      <span class="prob-pct">${result.pLose}%</span>
+    </div>
+    <div class="reason-box">
+      <strong>📊 原因分析</strong>
+      ${generateReasons(teamA, teamB, result)}
+    </div>
+  `;
+
+  // Panel 2: Half/Full & Goals
+  const halfSorted = Object.entries(result.halfCombo).sort((a,b) => parseFloat(b[1]) - parseFloat(a[1])).slice(0, 6);
+  const rangeSorted = Object.entries(result.rangePcts).sort((a,b) => parseFloat(b[1]) - parseFloat(a[1]));
+
+  document.getElementById('panel-half').innerHTML = `
+    <h2>半全场结果分布</h2>
+    <div class="stat-grid">
+      ${halfSorted.map(([k,v]) => `<div class="stat-item"><div class="val">${v}%</div><div class="lbl">${k}</div></div>`).join('')}
+    </div>
+    <h2 style="margin-top: 20px;">总进球数区间</h2>
+    <div class="stat-grid">
+      ${rangeSorted.map(([k,v]) => `<div class="stat-item"><div class="val">${v}%</div><div class="lbl">${k}</div></div>`).join('')}
+    </div>
+    <div class="reason-box">
+      <strong>📊 原因分析</strong>
+      ${generateHalfReasons(teamA, teamB, result, result.halfCombo)}
+    </div>
+  `;
+
+  // Panel 3: Champion Rankings - run full sim
+  const fullSim = runNTournaments(1000);
+  const sorted = Object.entries(fullSim.champProbs).sort((a,b) => parseFloat(b[1]) - parseFloat(a[1])).slice(0, 20);
+
+  document.getElementById('panel-champ').innerHTML = `
+    <h2>🏆 夺冠概率排行</h2>
+    <p style="color:var(--muted);font-size:0.85rem;margin-bottom:12px;">基于 1000 次完整赛事蒙特卡洛模拟</p>
+    ${sorted.map(([id, pct], i) => {
+      const t = TEAM_MAP[id];
+      return `<div class="champ-row">
+        <span class="champ-rank ${i < 3 ? 'top3' : ''}">${i+1}</span>
+        <span class="champ-name">${t.emoji} ${t.name}</span>
+        <span class="champ-bar-wrap"><span class="champ-bar" style="width:${Math.max(1, parseFloat(pct)*3)}%"></span></span>
+        <span class="champ-pct">${pct}%</span>
+      </div>`;
+    }).join('')}
+    <div class="reason-box" style="margin-top:12px;">
+      <strong>📊 概率说明</strong>
+      <p>夺冠概率基于1000次完整赛事推演统计：每次推演从小组赛→32强→16强→1/4决赛→半决赛→决赛，使用 ELO + 泊松进球模型逐场模拟。排行榜反映综合实力、分组形势及淘汰赛路径的综合影响。</p>
+    </div>
+  `;
+});
+
+// ============ SQUAD PITCH ============
+function renderSingleTeamPitch(teamId) {
+  const wrapper = document.getElementById('squadPitchWrapper');
+  const pitch = document.getElementById('squadPitchField');
+  pitch.querySelectorAll('.pitch-player,.pitch-formation-label,.pitch-team-label').forEach(el => el.remove());
+
+  const t = TEAM_MAP[teamId];
+  const roster = ROSTERS[teamId];
+  if (!roster) { wrapper.classList.remove('active'); return; }
+
+  wrapper.classList.add('active');
+  const formation = roster.formation;
+  const lines = parseFormation(formation);
+
+  // Team label
+  const lbl = document.createElement('div');
+  lbl.className = 'pitch-team-label center';
+  lbl.textContent = `${t.emoji} ${t.name}`;
+  pitch.appendChild(lbl);
+
+  const formationLabel = document.createElement('div');
+  formationLabel.className = 'pitch-formation-label center';
+  formationLabel.textContent = formation;
+  pitch.appendChild(formationLabel);
+
+  // Spread across full pitch: GK at 6%, lines from 22% to 88%
+  const n = lines.length;
+  const xPositions = lines.map((_, i) => n === 1 ? 55 : 22 + i * (66 / (n - 1)));
+
+  const slots = assignPlayersToSlots(roster, lines);
+
+  slots.forEach(slot => {
+    const el = document.createElement('div');
+    el.className = 'pitch-player home-team full-name';
+    if (slot.line === -1) { el.className += ' gk'; }
+
+    let x, y;
+    if (slot.line === -1) { x = 6; y = 50; }
+    else {
+      x = xPositions[slot.line];
+      const lineCount = lines[slot.line];
+      const yPositions = getLineYPositions(lineCount);
+      y = yPositions[slot.idx];
+    }
+    el.style.left = x + '%';
+    el.style.top = y + '%';
+
+    const numSpan = document.createElement('span');
+    numSpan.className = 'dot-number';
+    numSpan.textContent = slot.player.name;
+    el.appendChild(numSpan);
+
+    el.dataset.playerName = slot.player.name;
+    el.dataset.playerPos = slot.player.pos;
+    el.dataset.playerRating = slot.player.rating;
+    el.dataset.playerClub = slot.player.club || '';
+    el.dataset.teamName = t.name;
+    el.dataset.teamEmoji = t.emoji;
+
+    el.addEventListener('click', function(e) {
+      e.stopPropagation();
+      showPlayerTooltip(e, this.dataset);
+    });
+    pitch.appendChild(el);
+  });
+}
+
+// ============ SQUAD TAB ============
+function populateTeamSelect() {
+  const sel = document.getElementById('teamSelect');
+  // Group by continent/region
+  const grouped = {};
+  TEAMS.forEach(t => {
+    const region = TEAM_REGIONS[t.id] ? TEAM_REGIONS[t.id].continent : '其他';
+    if (!grouped[region]) grouped[region] = [];
+    grouped[region].push(t);
+  });
+  const order = ['南美','欧洲','非洲','亚洲','北美','中北美','大洋洲'];
+  let html = '<option value="">—— 请选择球队 ——</option>';
+  for (const region of order) {
+    if (!grouped[region]) continue;
+    html += `<optgroup label="${region}">`;
+    grouped[region].forEach(t => {
+      html += `<option value="${t.id}">${t.emoji} ${t.name} — ${t.group}组</option>`;
+    });
+    html += '</optgroup>';
+  }
+  sel.innerHTML = html;
+}
+
+document.getElementById('teamSelect').addEventListener('change', function() {
+  const id = this.value;
+  const card = document.getElementById('squadCard');
+  const content = document.getElementById('squadContent');
+  const pitchW = document.getElementById('squadPitchWrapper');
+  if (!id) { card.style.display = 'none'; pitchW.classList.remove('active'); return; }
+
+  const t = TEAM_MAP[id];
+  const r = ROSTERS[id];
+  renderSingleTeamPitch(id);
+  if (!r) { content.innerHTML = '<p style="color:var(--muted)">该球队暂无详细阵容数据。</p>'; card.style.display = ''; return; }
+
+  const starters = r.squad.filter(p => p.starter);
+  const subs = r.squad.filter(p => !p.starter);
+  const starterRatings = starters.map(p => p.rating);
+  const avgRating = (starterRatings.reduce((a,b) => a+b, 0) / starterRatings.length).toFixed(1);
+
+  // Group players by position category
+  const posGroups = { '门将':[], '后卫':[], '中场':[], '前锋':[] };
+  r.squad.forEach(p => {
+    if (p.pos.includes('门将')) posGroups['门将'].push(p);
+    else if (p.pos.includes('后卫') || p.pos.includes('翼卫')) posGroups['后卫'].push(p);
+    else if (p.pos.includes('中场') || p.pos.includes('后腰') || p.pos.includes('前腰') || p.pos.includes('中前卫') || p.pos.includes('前卫')) posGroups['中场'].push(p);
+    else posGroups['前锋'].push(p);
+  });
+
+  let html = `
+    <div class="squad-header">
+      <span style="font-size:2.5rem;">${t.emoji}</span>
+      <span class="squad-team-name">${t.name}</span>
+    </div>
+    <div class="squad-info">
+      <div class="squad-info-item">
+        <div class="squad-info-label">主教练</div>
+        <div class="squad-info-value">${r.coach}</div>
+      </div>
+      <div class="squad-info-item">
+        <div class="squad-info-label">常用阵型</div>
+        <div class="squad-info-value squad-formation">${r.formation}</div>
+      </div>
+      <div class="squad-info-item">
+        <div class="squad-info-label">首发平均评分</div>
+        <div class="squad-info-value" style="color:var(--gold)">${avgRating}</div>
+      </div>
+      <div class="squad-info-item">
+        <div class="squad-info-label">FIFA排名 / ELO</div>
+        <div class="squad-info-value">#${FIFA_RANKINGS[t.id] || '-'} / ${t.elo}</div>
+      </div>
+      <div class="squad-info-item">
+        <div class="squad-info-label">所在小组</div>
+        <div class="squad-info-value">${t.group} 组</div>
+      </div>
+      <div class="squad-info-item">
+        <div class="squad-info-label">地理区域</div>
+        <div class="squad-info-value">${TEAM_REGIONS[t.id] ? TEAM_REGIONS[t.id].continent : '-'}</div>
+      </div>
+    </div>
+    <h2>⚡ 预测首发阵容 (${r.formation})</h2>
+    <div class="players-grid" style="margin-bottom:24px;">
+      ${starters.map(p => `
+        <div class="player-card starter">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span class="player-name">${p.name}</span>
+            <span class="starter-badge">首发</span>
+          </div>
+          <div class="player-pos"><span class="pos-badge">${p.pos}</span></div>
+          <div style="color:var(--muted);font-size:0.75rem;margin-top:2px;">${p.club || ''}</div>
+          <div class="player-rating">
+            <span class="player-rating-label">能力评分</span>
+            <span class="player-rating-value">${p.rating}</span>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+    <h2>📋 完整阵容 (${r.squad.length}人)</h2>`;
+
+  for (const [posLabel, players] of Object.entries(posGroups)) {
+    if (players.length === 0) continue;
+    html += `
+      <h3 style="color:var(--gold-bright);font-size:0.95rem;margin-top:16px;margin-bottom:8px;">${posLabel} (${players.length}人)</h3>
+      <div class="players-grid">
+        ${players.map(p => `
+          <div class="player-card${p.starter ? ' starter' : ''}">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span class="player-name">${p.name}</span>
+              ${p.starter ? '<span class="starter-badge">首发</span>' : ''}
+            </div>
+            <div class="player-pos"><span class="pos-badge">${p.pos}</span></div>
+            <div style="color:var(--muted);font-size:0.75rem;margin-top:2px;">${p.club || ''}</div>
+            <div class="player-rating">
+              <span class="player-rating-label">评分</span>
+              <span class="player-rating-value">${p.rating}</span>
+            </div>
+          </div>
+        `).join('')}
+      </div>`;
+  }
+
+  content.innerHTML = html;
+  card.style.display = '';
+});
+
+// ============ MATCH RESULTS TAB ============
+function parseMatchDateTime(match) {
+  const dateMatch = match.date.match(/(\d+)月(\d+)日/);
+  const timeMatch = match.time.match(/(\d{1,2}):(\d{2})/);
+  if (!dateMatch || !timeMatch) return null;
+  const month = parseInt(dateMatch[1], 10) - 1;
+  const day = parseInt(dateMatch[2], 10);
+  const hour = parseInt(timeMatch[1], 10);
+  const minute = parseInt(timeMatch[2], 10);
+  return new Date(2026, month, day, hour, minute, 0, 0);
+}
+
+function getResultDisplayState(match, now = new Date()) {
+  const kickoff = parseMatchDateTime(match);
+  if (!kickoff) return { status: 'pending', label: '时间待确认', revealAt: null };
+  const expectedEnd = new Date(kickoff.getTime() + 2 * 60 * 60 * 1000);
+  const revealAt = new Date(expectedEnd.getTime() + 1.5 * 60 * 60 * 1000);
+  if (now < kickoff) return { status: 'upcoming', label: '未开始', revealAt };
+  if (now < revealAt) return { status: 'pending', label: '赛果校验中', revealAt };
+  return { status: 'available', label: '已完赛', revealAt };
+}
+
+function getDisplayedMatchResult(match) {
+  const home = TEAM_MAP[match.home], away = TEAM_MAP[match.away];
+  reseedFromMatch('result-' + match.id);
+  const result = simulateMatch(home, away, 5000, match.venue);
+  const [g1, g2] = result.bestScore.split('-').map(Number);
+  return { home, away, g1, g2, result };
+}
+
+function formatDateTime(dt) {
+  if (!dt) return '待确认';
+  const mm = String(dt.getMonth() + 1).padStart(2, '0');
+  const dd = String(dt.getDate()).padStart(2, '0');
+  const hh = String(dt.getHours()).padStart(2, '0');
+  const mi = String(dt.getMinutes()).padStart(2, '0');
+  return `${mm}月${dd}日 ${hh}:${mi}`;
+}
+
+function renderKnockoutPlaceholderBracket() {
+  const roundNames = ['32强', '16强', '1/4决赛', '半决赛'];
+  const xLeft = [18, 42, 66, 84];
+  const yByRound = [
+    [9, 21, 33, 45, 57, 69, 81, 93],
+    [15, 39, 63, 87],
+    [27, 75],
+    [51]
+  ];
+  function bracketPath(a, b, c, side) {
+    const midX = side === 'left' ? (a.x + c.x) / 2 : (a.x + c.x) / 2;
+    return `
+      <path d="M ${a.x} ${a.y} H ${midX} V ${c.y} H ${c.x}" />
+      <path d="M ${b.x} ${b.y} H ${midX} V ${c.y} H ${c.x}" />
+    `;
+  }
+  const renderSide = side => {
+    const xs = side === 'left' ? xLeft : xLeft.map(x => 100 - x);
+    const nodes = yByRound.map((ys, roundIdx) => ys.map((y, i) => ({ x: xs[roundIdx], y, roundIdx, i })));
+    let paths = '';
+    for (let r = 0; r < nodes.length - 1; r++) {
+      nodes[r + 1].forEach((target, i) => {
+        paths += bracketPath(nodes[r][i * 2], nodes[r][i * 2 + 1], target, side);
+      });
+    }
+    const titleHtml = roundNames.map((name, i) => `<div class="poster-round-title" style="left:${xs[i]}%">${name}</div>`).join('');
+    const nodeHtml = nodes.map(round => round.map(node => `
+      <div class="poster-match" style="left:${node.x}%;top:${node.y}%">待确定对阵球队</div>
+    `).join('')).join('');
+    return `
+    <div class="poster-side ${side}">
+      <svg class="poster-lines" viewBox="0 0 100 100" preserveAspectRatio="none">${paths}</svg>
+      ${titleHtml}
+      ${nodeHtml}
+    </div>
+  `;
+  };
+  return `
+    <div class="results-bracket-wrap">
+      <div class="poster-bracket">
+        <div class="poster-title">FIFA WORLD CUP 2026</div>
+        <div class="poster-subtitle">赛事晋级图</div>
+        <div class="poster-note">淘汰赛对阵名单未出来前，每个框显示“待确定对阵球队”。</div>
+        <div class="poster-bracket-body">
+          ${renderSide('left')}
+          <div class="poster-center">
+            <div class="poster-champion-box">待确定对阵球队</div>
+            <div class="poster-trophy">🏆</div>
+            <div class="poster-third-row">
+              <div class="poster-third-box">待确定对阵球队</div>
+              <span>Third Place</span>
+              <div class="poster-third-box">待确定对阵球队</div>
+            </div>
+          </div>
+          ${renderSide('right')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderResultsTab() {
+  const content = document.getElementById('resultsContent');
+  const groups = {};
+  SCHEDULE.forEach(m => {
+    if (!groups[m.date]) groups[m.date] = [];
+    groups[m.date].push(m);
+  });
+
+  let html = `
+    <h2>📊 赛事结果展示</h2>
+    <p style="color:var(--muted);font-size:0.85rem;margin-bottom:12px;">
+      当前为系统赛果展示区：每场比赛按“开球时间 + 约2小时比赛时长 + 1.5小时”后开放比分展示。
+    </p>
+    ${renderKnockoutPlaceholderBracket()}
+  `;
+
+  for (const [date, dayMatches] of Object.entries(groups)) {
+    html += `<div class="results-day-title">${date}</div><div class="results-list">`;
+    dayMatches.forEach(match => {
+      const state = getResultDisplayState(match);
+      const kickoff = parseMatchDateTime(match);
+      const display = getDisplayedMatchResult(match);
+      const canShow = state.status === 'available';
+      const statusClass = state.status;
+      const scoreText = canShow ? `${display.g1} - ${display.g2}` : 'VS';
+      const note = canShow
+        ? `结果已开放展示。模型胜平负分布：${display.home.name}胜 ${display.result.pWin}% / 平 ${display.result.pDraw}% / ${display.away.name}胜 ${display.result.pLose}%。`
+        : state.status === 'pending'
+          ? `比赛已进入或结束后校验窗口，预计 ${formatDateTime(state.revealAt)} 后展示比分。`
+          : `比赛尚未开始，预计 ${formatDateTime(state.revealAt)} 后展示比分。`;
+      html += `
+        <div class="result-match-card ${statusClass}">
+          <div class="result-meta">
+            <span>${match.round} · ${formatDateTime(kickoff)}</span>
+            <span>${match.venue}</span>
+          </div>
+          <div class="result-teams">
+            <div class="result-team">${display.home.emoji} ${display.home.name}</div>
+            <div class="result-score">${scoreText}</div>
+            <div class="result-team away">${display.away.name} ${display.away.emoji}</div>
+          </div>
+          <span class="result-status ${statusClass}">${state.label}</span>
+          <div class="result-note">${note}</div>
+        </div>
+      `;
+    });
+    html += '</div>';
+  }
+  content.innerHTML = html;
+}
+
+// ============ TOURNAMENT ============
+document.getElementById('btnSim').addEventListener('click', function() {
+  document.getElementById('btnSim').textContent = '⏳ 模拟中...';
+  document.getElementById('btnSim').disabled = true;
+  reseedFromMatch('wc2026-tournament'); // Stable seed for tournament
+
+  setTimeout(() => {
+    const fullSim = runNTournaments(1000);
+    const t = fullSim.sampleTournament;
+
+    // Group standings
+    let groupHTML = '<h2 style="margin-bottom:12px;">📋 小组赛结果</h2><div class="group-grid">';
+    for (const [g, s] of Object.entries(t.groupStandings)) {
+      groupHTML += `<div class="group-box"><div class="group-label">${g} 组</div>`;
+      s.teams.forEach((team, i) => {
+        const tm = TEAM_MAP[team.id];
+        groupHTML += `<div class="team-row ${i < 2 ? 'qualify' : ''}">${i+1}. ${tm.emoji} ${tm.name} <span>${team.pts}分 GD:${team.gd}</span></div>`;
+      });
+      groupHTML += '</div>';
+    }
+    groupHTML += '</div>';
+    document.getElementById('groupResult').innerHTML = groupHTML;
+
+    // Knockout bracket
+    let bracketHTML = '';
+    t.knockout.forEach(round => {
+      bracketHTML += `<div class="tree-round"><div class="tree-round-title">${round.round}</div><div class="tree-matches">`;
+      round.matches.forEach((m, i) => {
+        const tm1 = TEAM_MAP[m.t1], tm2 = TEAM_MAP[m.t2];
+        const won = TEAM_MAP[m.winner];
+        bracketHTML += `<div class="tree-match ${round.round !== '32强' && i === 0 ? '' : ''}" onclick="this.classList.toggle('expanded')">
+          <div class="teams">${tm1.emoji} ${tm1.name} vs ${tm2.emoji} ${tm2.name}</div>
+          <div class="score">${m.g1} - ${m.g2}${m.pens ? ' (点球)' : ''}</div>
+          <div class="winner">🏆 ${won.emoji} ${won.name} 晋级</div>
+          <div class="detail">
+            ${tm1.name} ELO ${tm1.elo} | ${tm2.name} ELO ${tm2.elo}<br>
+            进球预期 λ: ${poissonLambda(tm1.lines.attack, tm1.lines.midfield, tm2.lines.defense, tm2.lines.goalkeeper).toFixed(2)} / ${poissonLambda(tm2.lines.attack, tm2.lines.midfield, tm1.lines.defense, tm1.lines.goalkeeper).toFixed(2)}
+          </div>
+        </div>`;
+      });
+      bracketHTML += '</div></div>';
+    });
+    document.getElementById('bracketResult').innerHTML = bracketHTML;
+
+    // Champion banner
+    const champ = t.champion;
+    const finalM = t.finalMatch;
+    const fm1 = TEAM_MAP[finalM.t1], fm2 = TEAM_MAP[finalM.t2];
+
+    document.getElementById('bracketResult').innerHTML += `
+      <div class="champion-banner">
+        <div class="trophy">🏆</div>
+        <div class="champion-name">${champ.emoji} ${champ.name} 夺冠!</div>
+        <div class="final-score">决赛: ${fm1.emoji} ${fm1.name} ${finalM.g1} - ${finalM.g2} ${fm2.emoji} ${fm2.name}${finalM.pens ? ' (点球决胜)' : ''}</div>
+      </div>
+    `;
+
+    document.getElementById('tournamentResult').style.display = '';
+    document.getElementById('btnSim').textContent = '🔄 重新模拟';
+    document.getElementById('btnSim').disabled = false;
+  }, 300);
+});
+
+// ============ EXPORT ============
+function exportImage(elementId) {
+  const el = document.getElementById(elementId);
+  if (!el) {
+    alert('导出失败：未找到要导出的内容。');
+    return;
+  }
+  if (typeof html2canvas === 'undefined') {
+    alert('导出失败：图片导出组件未加载成功，请检查网络后刷新页面重试。');
+    return;
+  }
+  html2canvas(el, { backgroundColor: '#0a1628', scale: 2 }).then(canvas => {
+    const link = document.createElement('a');
+    link.download = 'world-cup-prediction.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  }).catch(() => {
+    alert('导出失败：图片生成异常，请稍后重试。');
+  });
+}
+
+
+
+// ============ INIT ============
+populateSchedule();
+populateTeamSelect();
+</script>
+</body>
+</html>
