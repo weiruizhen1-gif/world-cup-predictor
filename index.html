@@ -389,7 +389,7 @@ body {
 <div class="container">
   <div class="header">
     <h1>世界杯赛事胜负及比分预测系统</h1>
-    <p class="subtitle">ELO + FIFA排名 + 赔率 + 球员评分 + 近期状态 + 蒙特卡洛 · 2026美加墨世界杯</p>
+    <p class="subtitle">ELO + 球员状态 + FIFA排名 + 预选赛表现 + 历史交锋 + 蒙特卡洛 · 2026美加墨世界杯</p>
   </div>
 
   <div class="event-bar">
@@ -2168,7 +2168,40 @@ function getH2H(aId, bId) {
 
 // ============ ENHANCED PREDICTION ENGINE ============
 
-// Composite power score from ELO + FIFA rank + market odds
+const MODEL_WEIGHTS = {
+  elo: 0.35,
+  market: 0.15,
+  playerState: 0.25,
+  fifa: 0.10,
+  qualifying: 0.05,
+  qualifyingOpponent: 0.05,
+  h2h: 0.05
+};
+
+function qualifyingOpponentStrength(teamId) {
+  const region = TEAM_REGIONS[teamId]?.continent || '';
+  if (region === '欧洲') return 0.92;
+  if (region === '南美') return 0.90;
+  if (region === '非洲') return 0.76;
+  if (region === '北美' || region === '中北美') return 0.72;
+  if (region === '亚洲') return 0.68;
+  if (region === '大洋洲') return 0.55;
+  return 0.65;
+}
+
+function playerStateScore(teamId, rd) {
+  const t = TEAM_MAP[teamId];
+  const playerAvg = t.players.reduce((sum, p) => sum + p.r, 0) / t.players.length / 100;
+  const totalGames = rd.wins + rd.draws + rd.losses;
+  const formScore = totalGames > 0 ? (rd.wins * 3 + rd.draws) / (totalGames * 3) : 0.5;
+  return playerAvg * 0.72 + formScore * 0.28;
+}
+
+function weightedShare(scoreA, scoreB) {
+  return scoreA / Math.max(0.01, scoreA + scoreB);
+}
+
+// Composite power score from the current model weights
 function compositePower(teamId) {
   const t = TEAM_MAP[teamId];
   const eloNorm = t.elo / 2100; // normalize to ~1.0
@@ -2177,19 +2210,31 @@ function compositePower(teamId) {
   const odds = ODDS[teamId] || 300;
   const marketNorm = Math.min(1, 1 / (1 + Math.log10(odds))); // log-transform odds
   
-  // Recent form score (0-1)
   const rd = RECENT_DATA[teamId] || {wins:4,draws:2,losses:4};
-  const totalGames = rd.wins + rd.draws + rd.losses;
-  const formScore = (rd.wins * 3 + rd.draws) / (totalGames * 3);
+  const playerState = playerStateScore(teamId, rd);
   const qualiScore = (rd.qualiPerf || 65) / 100;
+  const qualiOppStrength = qualifyingOpponentStrength(teamId);
   const injuryPenalty = 1 - (rd.injuries || 0) * 0.05; // each injury level costs 5%
   
-  // Weighted composite: ELO(30%) + FIFA(15%) + Market(20%) + Form(20%) + Quali(15%)
-  const composite = eloNorm * 0.30 + fifaNorm * 0.15 + marketNorm * 0.20 + formScore * 0.20 + qualiScore * 0.15;
+  const composite =
+    eloNorm * MODEL_WEIGHTS.elo +
+    marketNorm * MODEL_WEIGHTS.market +
+    playerState * MODEL_WEIGHTS.playerState +
+    fifaNorm * MODEL_WEIGHTS.fifa +
+    qualiScore * MODEL_WEIGHTS.qualifying +
+    qualiOppStrength * MODEL_WEIGHTS.qualifyingOpponent;
   
   return {
     composite: composite * injuryPenalty,
-    breakdown: { elo: eloNorm, fifa: fifaNorm, market: marketNorm, form: formScore, quali: qualiScore, injury: injuryPenalty }
+    breakdown: {
+      elo: eloNorm,
+      fifa: fifaNorm,
+      market: marketNorm,
+      playerState,
+      quali: qualiScore,
+      qualiOppStrength,
+      injury: injuryPenalty
+    }
   };
 }
 
@@ -2332,8 +2377,30 @@ function simulateMatch(teamA, teamB, N = 10000, venueKey = null) {
   const env = venueKey ? environmentFactor(teamA.id, teamB.id, venueKey) : { factorA:1.0, factorB:1.0, reasons:[], venueNote:"" };
 
   // Weighted win probability
-  const blendedWinA = eloWin * 0.25 + marketProbA * 0.20 + rankAdvA * 0.15 + (cpA.composite / (cpA.composite + cpB.composite)) * 0.25 + h2hProbA * 0.10 + (env.factorA > env.factorB ? 0.05 : env.factorA < env.factorB ? -0.05 : 0);
-  const blendedWinB = eloLose * 0.25 + marketProbB * 0.20 + (1 - rankAdvA) * 0.15 + (cpB.composite / (cpA.composite + cpB.composite)) * 0.25 + (1 - h2hProbA) * 0.10 + (env.factorB > env.factorA ? 0.05 : env.factorB < env.factorA ? -0.05 : 0);
+  const playerStateAdvA = weightedShare(cpA.breakdown.playerState * cpA.breakdown.injury, cpB.breakdown.playerState * cpB.breakdown.injury);
+  const playerStateAdvB = 1 - playerStateAdvA;
+  const qualiAdvA = weightedShare(cpA.breakdown.quali, cpB.breakdown.quali);
+  const qualiAdvB = 1 - qualiAdvA;
+  const qualiOppAdvA = weightedShare(cpA.breakdown.qualiOppStrength, cpB.breakdown.qualiOppStrength);
+  const qualiOppAdvB = 1 - qualiOppAdvA;
+  const blendedWinA =
+    eloWin * MODEL_WEIGHTS.elo +
+    marketProbA * MODEL_WEIGHTS.market +
+    playerStateAdvA * MODEL_WEIGHTS.playerState +
+    rankAdvA * MODEL_WEIGHTS.fifa +
+    qualiAdvA * MODEL_WEIGHTS.qualifying +
+    qualiOppAdvA * MODEL_WEIGHTS.qualifyingOpponent +
+    h2hProbA * MODEL_WEIGHTS.h2h +
+    (env.factorA > env.factorB ? 0.05 : env.factorA < env.factorB ? -0.05 : 0);
+  const blendedWinB =
+    eloLose * MODEL_WEIGHTS.elo +
+    marketProbB * MODEL_WEIGHTS.market +
+    playerStateAdvB * MODEL_WEIGHTS.playerState +
+    (1 - rankAdvA) * MODEL_WEIGHTS.fifa +
+    qualiAdvB * MODEL_WEIGHTS.qualifying +
+    qualiOppAdvB * MODEL_WEIGHTS.qualifyingOpponent +
+    (1 - h2hProbA) * MODEL_WEIGHTS.h2h +
+    (env.factorB > env.factorA ? 0.05 : env.factorB < env.factorA ? -0.05 : 0);
   const blendedDraw = Math.max(0.05, 1 - blendedWinA - blendedWinB);
   const total = blendedWinA + blendedDraw + blendedWinB;
   const finalWinA = blendedWinA / total;
@@ -2413,7 +2480,16 @@ function simulateMatch(teamA, teamB, N = 10000, venueKey = null) {
     lamA: lamA.toFixed(2), lamB: lamB.toFixed(2),
     cpA, cpB, h2h, env, venueKey,
     eloProbs: { pWin: (eloWin*100).toFixed(1), pDraw: (eloDraw*100).toFixed(1), pLose: (eloLose*100).toFixed(1) },
-    marketProbs: { pWin: (marketProbA*100).toFixed(1), pDraw: '—', pLose: (marketProbB*100).toFixed(1) }
+    marketProbs: { pWin: (marketProbA*100).toFixed(1), pDraw: '—', pLose: (marketProbB*100).toFixed(1) },
+    modelWeights: MODEL_WEIGHTS,
+    factorAdvantages: {
+      playerStateA: (playerStateAdvA * 100).toFixed(1),
+      playerStateB: (playerStateAdvB * 100).toFixed(1),
+      qualiA: (qualiAdvA * 100).toFixed(1),
+      qualiB: (qualiAdvB * 100).toFixed(1),
+      qualiOppA: (qualiOppAdvA * 100).toFixed(1),
+      qualiOppB: (qualiOppAdvB * 100).toFixed(1)
+    }
   };
 }
 
@@ -2455,11 +2531,11 @@ function generateReasons(teamA, teamB, result) {
   const oddsA = ODDS[teamA.id], oddsB = ODDS[teamB.id];
   
   // 1. Composite power breakdown
-  reasons.push(`<strong>🏆 综合实力</strong>：${teamA.emoji} ${teamA.name} ELO ${teamA.elo}（FIFA#${rankA}），${teamB.emoji} ${teamB.name} ELO ${teamB.elo}（FIFA#${rankB}）。综合评分模型偏向 ${result.pWin > result.pLose ? teamA.name : teamB.name}（权重: ELO 25% + 赔率 20% + FIFA 15% + 状态 20% + 预选赛 10% + 交锋 10%）。`);
+  reasons.push(`<strong>🏆 综合实力</strong>：${teamA.emoji} ${teamA.name} ELO ${teamA.elo}（FIFA#${rankA}），${teamB.emoji} ${teamB.name} ELO ${teamB.elo}（FIFA#${rankB}）。综合评分模型偏向 ${result.pWin > result.pLose ? teamA.name : teamB.name}（权重: ELO 35% + 赔率 15% + 球员状态 25% + FIFA 10% + 预选赛表现 5% + 预选赛对手强度 5% + 历史交锋 5%）。`);
   
   // 2. Market odds
   if (oddsA && oddsB) {
-    reasons.push(`<strong>💰 赔率参考</strong>：市场赔率 ${teamA.name} ${oddsA} vs ${teamB.name} ${oddsB}，反推市场胜率 ${result.marketProbs.pWin}% vs ${result.marketProbs.pLose}%。`);
+    reasons.push(`<strong>💰 赔率参考</strong>：市场赔率 ${teamA.name} ${oddsA} vs ${teamB.name} ${oddsB}，反推市场胜率 ${result.marketProbs.pWin}% vs ${result.marketProbs.pLose}%，当前评分权重为 15%。`);
   }
 
   // 3. Recent form
@@ -2471,6 +2547,10 @@ function generateReasons(teamA, teamB, result) {
 
   // 4. Qualifying performance
   reasons.push(`<strong>🏅 预选赛表现</strong>：${teamA.name} 预选赛评分 ${rdA.qualiPerf||65}，${teamB.name} 预选赛评分 ${rdB.qualiPerf||65}。${rdA.qualiPerf > rdB.qualiPerf ? teamA.name+' 预选赛更强势' : rdB.qualiPerf > rdA.qualiPerf ? teamB.name+' 预选赛更强势' : '两队预选赛表现相当'}。`);
+
+  const qualiOppA = qualifyingOpponentStrength(teamA.id);
+  const qualiOppB = qualifyingOpponentStrength(teamB.id);
+  reasons.push(`<strong>🧭 预选赛对手强度</strong>：${teamA.name} 对手强度评分 ${(qualiOppA*100).toFixed(0)}，${teamB.name} 对手强度评分 ${(qualiOppB*100).toFixed(0)}，该项占模型 5%。`);
 
   // 5. Injuries
   if (rdA.injuries > 0 || rdB.injuries > 0) {
@@ -2507,7 +2587,7 @@ function generateReasons(teamA, teamB, result) {
   }
 
   // 8. Expected goals
-  reasons.push(`<strong>📈 进球预期</strong>：模型预期 ${teamA.emoji} ${teamA.name} 进球 <strong>${result.lamA}</strong>，${teamB.emoji} ${teamB.name} 进球 <strong>${result.lamB}</strong>（综合 ELO+FIFA+赔率+状态+环境 加权泊松推导）。`);
+  reasons.push(`<strong>📈 进球预期</strong>：模型预期 ${teamA.emoji} ${teamA.name} 进球 <strong>${result.lamA}</strong>，${teamB.emoji} ${teamB.name} 进球 <strong>${result.lamB}</strong>（综合 ELO、球员状态、FIFA、预选赛表现、预选赛对手强度、历史交锋与环境因素推导）。`);
 
   return reasons.map(r => `<p>${r}</p>`).join('');
 }
